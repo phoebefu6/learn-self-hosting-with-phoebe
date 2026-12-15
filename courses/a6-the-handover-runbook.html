@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 6 of 6. A box run by one person fails the day that person is away. The one-page runbook, where the recovery keys live, and the yearly drill that proves someone else can bring the photos back.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The handover runbook - learn self hosting with phoebe">
+<meta property="og:description" content="Leader session 6 of 6. A one-page runbook, two homes for every recovery key, and a yearly drill with a stopwatch.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/a6-the-handover-runbook.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The handover runbook - learn self hosting with phoebe">
+<meta name="twitter:description" content="Leader session 6 of 6. If the person who runs the box is away for a month, could anyone else restore the photos?">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 6 · The handover runbook - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Leader session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Leader track · Session 6 of 6</div>
+    <h1>The handover <span class="accent">runbook</span></h1>
+    <p class="sub">Every box at home has a hidden single point of failure, and it is not the drive. It is the one person who knows how the thing works. Tonight we find out what breaks first when that person is away for a month, write the one page that lets someone else take over, decide where the recovery keys live so that a fire cannot take every copy, and book the yearly drill that proves the page works.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Deep end</span>
+      <span class="chip audience">Anyone who runs, or depends on, a box at home</span>
+      <span class="chip audience">No code</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Bus factor, runbook, keys and the drill</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your one-page runbook</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Five sessions built a box that is worth running: chosen services, a threat list, backups with a restore plan, nothing open to the internet, and an honest cost sheet. All of it still lives in one head. Session 3 said a backup is a promise and a restore is the proof. Tonight adds the last clause: the proof only counts if someone other than the builder can produce it. This is the leader capstone, and its artefact is the smallest and most important page in the whole setup.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page runbook for your own setup in six sections, with no password or key anywhere on it. The name of your second person. A plan for where each recovery key lives (a password manager and a sealed paper copy outside the home). And a date in the calendar for the first drill, when your second person restores one photo using only the page, with a stopwatch running.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the bus factor of one</span>
+      <h2>If the person who runs it is away for a month</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The "bus factor" is the number of people who would have to disappear before a system stops being recoverable. For almost every home box it is one. Nothing about the hardware changes that. A spare drive does not help if nobody else knows which drive is the spare, and a perfect backup does not help if nobody else can unlock it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Before: a mini PC running photos, notes and media is tied to one adult, who knows the logins, does every fix and is the only one who can restore; away for a month, uploads stall, the disk fills and nobody notices. After: the same mini PC and the same adult, who writes a one-page runbook; a second adult follows the runbook and restores a photo. The box did not change; what changed is who else can bring it back.">
+        <defs>
+          <filter id="a6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6aH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6aL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6aS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+          .a6aW { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a6aN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a6aH" x="40" y="28">BEFORE · ONE PERSON HOLDS IT ALL</text>
+        <text class="a6aH" x="470" y="28">AFTER · A RUNBOOK AND A SECOND PERSON</text>
+
+        <g filter="url(#a6aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="390" height="240" rx="8" transform="rotate(-0.4 225 160)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="460" y="40" width="390" height="240" rx="8" transform="rotate(0.4 655 160)" fill="#FFFFFF"/>
+          <rect x="60" y="70" width="170" height="110" rx="6" transform="rotate(0.6 145 125)" fill="#FFFFFF"/>
+          <circle cx="330" cy="125" r="30" fill="#FFFFFF"/>
+          <path d="M300 125 L234 125"/>
+          <rect x="490" y="70" width="150" height="70" rx="6" transform="rotate(-0.6 565 105)" fill="#FFFFFF"/>
+          <circle cx="720" cy="105" r="30" fill="#FFFFFF"/>
+          <path d="M690 105 L644 105"/>
+          <rect x="490" y="170" width="150" height="60" rx="6" transform="rotate(0.5 565 200)" fill="#00731D" stroke="#004D13"/>
+          <path d="M699 127 L646 176" marker-end="url(#a6aAr)"/>
+          <circle cx="720" cy="200" r="30" fill="#EEF7F0"/>
+          <path d="M644 200 L686 200" marker-end="url(#a6aAr)"/>
+        </g>
+
+        <text class="a6aL" x="72" y="92">mini PC under the TV</text>
+        <text class="a6aS" x="72" y="114">photos</text>
+        <text class="a6aS" x="72" y="130">notes</text>
+        <text class="a6aS" x="72" y="146">media</text>
+        <text class="a6aS" x="72" y="162">one drive, one admin</text>
+        <text class="a6aL" x="330" y="129" text-anchor="middle">Adult A</text>
+        <text class="a6aS" x="330" y="178" text-anchor="middle">knows the logins</text>
+        <text class="a6aS" x="330" y="194" text-anchor="middle">does every fix</text>
+        <text class="a6aS" x="330" y="210" text-anchor="middle">only one who restores</text>
+        <text class="a6aL" x="50" y="250">away for a month:</text>
+        <text class="a6aS" x="50" y="268">uploads stall, the disk fills, nobody notices</text>
+
+        <text class="a6aL" x="502" y="94">mini PC</text>
+        <text class="a6aS" x="502" y="114">photos, notes, media</text>
+        <text class="a6aL" x="720" y="109" text-anchor="middle">Adult A</text>
+        <text class="a6aW" x="565" y="196" text-anchor="middle">the runbook</text>
+        <text class="a6aW" x="565" y="214" text-anchor="middle">one page</text>
+        <text class="a6aL" x="720" y="204" text-anchor="middle">Adult B</text>
+        <text class="a6aL" x="480" y="250">away for a month:</text>
+        <text class="a6aS" x="480" y="268">Adult B follows the page and restores a photo</text>
+
+        <text class="a6aN" x="440" y="304" text-anchor="middle">the box did not change; what changed is who else can bring it back</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same box, the same services; the only new parts are one page and one more person who has used it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What fails first, and who notices<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Picture the person who runs the box on a month-long trip with no laptop. Nothing dramatic happens on day one. What tends to happen is slow: a phone app logs itself out and stops uploading photos, a disk creeps towards full, an update waits for a reboot nobody does, a backup job fails quietly. None of these is hard to fix. The problem is that nobody at home knows they are problems, because the only person who would recognise the signs is the one who is away.</p>
+        <p>So the first question of a handover is not "how do I restore the box?". It is "how would anyone else even know it needs restoring?". Section 3 of the runbook, how to tell it is broken, exists for exactly this.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The household's dependency list<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Before writing a runbook, write down who depends on the box and how. Which phones upload photos to it, and through which app? Which laptops open the notes app? Where are the family's passwords kept (on the box, or in a hosted password manager)? Which subscriptions were cancelled because the box replaced them? Each line is a person who will notice something, eventually, and a thing the second person must be able to check.</p>
+        <p>The list is short for most households, five to ten lines. It is also the line-up that tells you what "back to normal" means after a restore: not "the box boots" but "every phone on this list uploads again".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a smarter box does not fix a bus factor of one<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The tempting answer is more automation: alerts, self-healing services, a second drive. Builder sessions 2, 5 and 8 add exactly those, and they help. But each one is something else the builder understands and nobody else does. An alert that arrives in one person's inbox is still a bus factor of one. Automation lowers how often a human is needed; a runbook changes which humans can answer when one is. You need both, and only the second one survives the builder being away.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"Could anyone else restore the photos?"</strong> At Hollow Lane, the question came from the other adult over dinner, a few weeks after the teenager's deleted folder had been brought back from the versioned backup. The honest answer was no: the restore had worked, but only because the person who ran the box had done it, from memory, at the keyboard. The backup project was finished; the handover had not started. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the runbook's six sections</span>
+      <h2>One page, six sections, two copies</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A runbook is the page someone else reads at the worst moment: the box is down, the builder is unreachable, and the reader is not technical. That sets the rules. One page, plain words, no password on it, and kept in places that still work when the box does not.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A one-page runbook with six sections: 1 what runs where, one box, three services, two backup copies; 2 how to log in, where the keys are, never the keys themselves; 3 how to tell it is broken, three signs a non-expert can check; 4 how to restore, one file then the whole box, with a pointer to builder session 6; 5 who to call, the person who set it up then a named second; 6 when to give up, the switch to a rented service decided in advance. Arrows lead to two copies with the same words: a plain text file beside the backups, and a printed copy in a known drawer at home, readable when the box is not. A note says the runbook never holds a password.">
+        <defs>
+          <filter id="a6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+          .a6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #004D13; }
+          .a6bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a6bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="520" height="310" rx="8" transform="rotate(-0.3 290 195)" fill="#FFFFFF"/>
+          <rect x="46" y="78" width="488" height="38" rx="5" transform="rotate(0.2 290 97)" fill="#EEF7F0"/>
+          <rect x="46" y="122" width="488" height="38" rx="5" transform="rotate(-0.2 290 141)" fill="#FFFFFF"/>
+          <rect x="46" y="166" width="488" height="38" rx="5" transform="rotate(0.2 290 185)" fill="#EEF7F0"/>
+          <rect x="46" y="210" width="488" height="38" rx="5" transform="rotate(-0.2 290 229)" fill="#FFFFFF"/>
+          <rect x="46" y="254" width="488" height="38" rx="5" transform="rotate(0.2 290 273)" fill="#EEF7F0"/>
+          <rect x="46" y="298" width="488" height="38" rx="5" transform="rotate(-0.2 290 317)" fill="#FFFFFF"/>
+          <rect x="620" y="90" width="230" height="60" rx="6" transform="rotate(0.6 735 120)" fill="#EEF7F0"/>
+          <rect x="620" y="230" width="230" height="60" rx="6" transform="rotate(-0.6 735 260)" fill="#FFF6DE"/>
+          <path d="M556 120 L614 120" marker-end="url(#a6bAr)"/>
+          <path d="M556 260 L614 260" marker-end="url(#a6bAr)"/>
+        </g>
+
+        <text class="a6bH" x="50" y="64">RUNBOOK · one page, plain words</text>
+
+        <text class="a6bL" x="60" y="94">1 · What runs where</text>
+        <text class="a6bS" x="60" y="109">one box, three services, two backup copies</text>
+        <text class="a6bL" x="60" y="138">2 · How to log in</text>
+        <text class="a6bS" x="60" y="153">where the keys are, never the keys themselves</text>
+        <text class="a6bL" x="60" y="182">3 · How to tell it is broken</text>
+        <text class="a6bS" x="60" y="197">three signs a non-expert can check</text>
+        <text class="a6bL" x="60" y="226">4 · How to restore</text>
+        <text class="a6bS" x="60" y="241">one file, then the whole box (builder session 6)</text>
+        <text class="a6bL" x="60" y="270">5 · Who to call</text>
+        <text class="a6bS" x="60" y="285">the person who set it up, then a named second</text>
+        <text class="a6bL" x="60" y="314">6 · When to give up</text>
+        <text class="a6bS" x="60" y="329">the switch to a rented service, decided in advance</text>
+
+        <text class="a6bA" x="620" y="76">TWO COPIES, SAME WORDS</text>
+        <text class="a6bL" x="634" y="114">plain text file</text>
+        <text class="a6bS" x="634" y="132">beside the backups, both copies</text>
+        <text class="a6bL" x="634" y="254">printed copy</text>
+        <text class="a6bS" x="634" y="272">in a known drawer at home</text>
+        <text class="a6bN" x="620" y="316">readable when the box is not</text>
+
+        <text class="a6bN" x="440" y="374" text-anchor="middle">the runbook never holds a password: section 2 says where each key lives</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - six sections on one page, kept in two places that do not depend on the box being alive</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Sections 1 to 3: find it, get in, see the fault<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>1 · What runs where.</strong> One paragraph or a tiny drawing: which box, where it physically sits, which services run on it, where the two backup copies are. Your access map from session 4 and your threat list from session 2 already hold most of this; copy the essentials, not the whole thing.</p>
+        <p><strong>2 · How to log in.</strong> Where the keys are, never the keys. "The admin login and the backup password are in the family password manager, entry named Box. A sealed paper copy is held by a relative." Someone who finds the runbook learns where to look, not what to type.</p>
+        <p><strong>3 · How to tell it is broken.</strong> Three signs a non-expert can check without logging in: photos stop appearing from phones, the notes app does not load at its usual address, the box's light is off. Each sign gets one first step ("restart the box with its power button, wait five minutes, check again").</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Sections 4 to 6: bring it back, or stop trying<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>4 · How to restore.</strong> Two short recipes: one file, and the whole box onto a blank drive. Do not retype them from memory; point to the steps written and timed in builder session 6, printed on the back of the page. The front only says which recipe to use when.</p>
+        <p><strong>5 · Who to call.</strong> The builder first, then a named second (a friend or relative who has seen the setup), with how to reach them. A name, not "someone technical".</p>
+        <p><strong>6 · When to give up.</strong> The section most runbooks forget. Decide in advance the point at which the household stops trying to fix the box and moves the photos to a rented service: down for more than a set number of days, or no restore recipe works. Written in calm weather, this turns a stressful judgement call into reading one line. Your cost sheet from session 5 already says what the rented service would cost.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why two copies, and why one is paper<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A runbook stored only on the box disappears exactly when it is needed. So keep it twice. The plain text file travels with the backups, in the same versioned copies session 3 set up, so a restore always brings back the matching instructions. The printed copy sits in a drawer everybody in the house knows about, because on the day the box is dead, nobody can open a file that lived on it. Reprint after every change; a page with a crossed-out line and a newer file somewhere else is two runbooks that disagree.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The first draft was four pages.</strong> At Hollow Lane, the first runbook ran to four pages of commands copied from the builder's notes. The other adult read the first paragraph and stopped. The second draft kept only the six headings and moved every command to the printed back page, behind a single line: "If you need this side, call the person in section 5 first." It fitted on one sheet. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers recovery keys and the yearly drill</span>
+      <h2>Two homes for every key, one drill a year</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The runbook says where the keys are. Now decide where they actually live. Two keys matter most for a home box: the backup repository password and the admin login for the private mesh network. Lose the first and the backups are unreadable; lose the second and nobody can let a new device in or throw a lost phone out.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: where each key lives. Two keys, the restic repository password (lose it and the data is gone) and the mesh admin login (who can join the network), each go to two places: a password manager for daily use, and a sealed paper copy kept offsite with a trusted person. A dashed red path leads to a panel saying never written into a file in the repo or a prompt to any AI. A fire takes the house but the envelope is elsewhere; a lost envelope leaves the password manager copy. Right: the yearly drill loop in four steps: hand over the runbook only, get one photo back with a stopwatch running, mark where they got stuck, fix the page and file the time, once a year. What it proves: someone else can restore from the page alone.">
+        <defs>
+          <filter id="a6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+          .a6cW { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a6cV { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #004D13; }
+          .a6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #004D13; }
+          .a6cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a6cH" x="40" y="28">WHERE EACH KEY LIVES</text>
+        <text class="a6cH" x="520" y="28">THE YEARLY DRILL</text>
+
+        <g filter="url(#a6cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="180" height="46" rx="6" transform="rotate(-0.6 130 73)" fill="#FFFFFF"/>
+          <rect x="40" y="110" width="180" height="46" rx="6" transform="rotate(0.5 130 133)" fill="#FFFFFF"/>
+          <rect x="290" y="40" width="180" height="46" rx="6" transform="rotate(0.5 380 63)" fill="#EEF7F0"/>
+          <rect x="290" y="110" width="180" height="50" rx="6" transform="rotate(-0.5 380 135)" fill="#00731D" stroke="#004D13"/>
+          <rect x="290" y="190" width="180" height="70" rx="6" transform="rotate(0.4 380 225)" fill="#FEF2F2" stroke="#991B1B"/>
+          <path d="M224 70 L286 63" marker-end="url(#a6cAr)"/>
+          <path d="M224 78 L286 128" marker-end="url(#a6cAr)"/>
+          <path d="M224 128 L286 72" marker-end="url(#a6cAr)"/>
+          <path d="M224 136 L286 138" marker-end="url(#a6cAr)"/>
+          <path d="M130 162 L130 225 L286 225" stroke="#991B1B" stroke-dasharray="6 6"/>
+          <rect x="520" y="48" width="150" height="50" rx="6" transform="rotate(-0.5 595 73)" fill="#FFFFFF"/>
+          <rect x="700" y="48" width="150" height="50" rx="6" transform="rotate(0.5 775 73)" fill="#FFFFFF"/>
+          <rect x="700" y="170" width="150" height="50" rx="6" transform="rotate(-0.5 775 195)" fill="#FFFFFF"/>
+          <rect x="520" y="170" width="150" height="50" rx="6" transform="rotate(0.5 595 195)" fill="#FFF6DE"/>
+          <path d="M674 73 L696 73" marker-end="url(#a6cAr)"/>
+          <path d="M775 102 L775 166" marker-end="url(#a6cAr)"/>
+          <path d="M696 195 L674 195" marker-end="url(#a6cAr)"/>
+          <path d="M595 166 L595 102" marker-end="url(#a6cAr)"/>
+        </g>
+
+        <text class="a6cL" x="52" y="70">restic repo password</text>
+        <text class="a6cS" x="52" y="86">lose it: data is gone</text>
+        <text class="a6cL" x="52" y="130">mesh admin login</text>
+        <text class="a6cS" x="52" y="146">who can join the network</text>
+
+        <text class="a6cL" x="302" y="60">password manager</text>
+        <text class="a6cS" x="302" y="76">copy 1, daily use</text>
+        <text class="a6cW" x="380" y="131" text-anchor="middle">sealed paper copy</text>
+        <text class="a6cW" x="380" y="149" text-anchor="middle">kept offsite</text>
+        <text class="a6cL" x="302" y="212">never written into:</text>
+        <text class="a6cS" x="302" y="230">a file in the repo</text>
+        <text class="a6cS" x="302" y="246">a prompt to any AI</text>
+
+        <text class="a6cS" x="40" y="290">fire takes the house: the envelope is elsewhere</text>
+        <text class="a6cS" x="40" y="306">envelope lost: the password manager still has it</text>
+
+        <text class="a6cL" x="532" y="68">1 · hand over</text>
+        <text class="a6cS" x="532" y="86">the runbook only</text>
+        <text class="a6cL" x="712" y="68">2 · one photo back</text>
+        <text class="a6cS" x="712" y="86">stopwatch running</text>
+        <text class="a6cL" x="712" y="190">3 · mark stalls</text>
+        <text class="a6cS" x="712" y="208">where they got stuck</text>
+        <text class="a6cL" x="532" y="190">4 · fix the page</text>
+        <text class="a6cS" x="532" y="208">then file the time</text>
+        <text class="a6cV" x="685" y="140" text-anchor="middle">once a year</text>
+
+        <text class="a6cA" x="520" y="250">WHAT IT PROVES</text>
+        <text class="a6cS" x="520" y="268">someone else can restore from the page alone</text>
+
+        <text class="a6cN" x="440" y="334" text-anchor="middle">two copies of every key, in two places, and none in the repo or a prompt</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - each key lives in two places that cannot burn together, and the drill is the only thing that shows the page works</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The password that cannot be reset<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The backup tool used in builder session 5, restic, encrypts everything it stores. Its documentation is blunt about what that means: "Losing your password means that your data is irrecoverably lost." There is no reset link and no support desk. The encryption that keeps a stolen backup disk useless to a thief keeps it equally useless to you, if the password is gone.</p>
+        <p>So this password gets two homes. One in a password manager, where the adults already keep their logins. One on paper, written by hand, sealed in an envelope and held by a trusted person outside the home. The mesh network's admin login gets the same treatment. Together they are the two keys that turn a dead box plus a backup back into a working household.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why the paper copy leaves the house<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Session 3 put one backup copy offsite so that a fire, flood or theft could not take the box and every backup at once. The keys follow the same logic. A sealed envelope in the kitchen drawer burns with the kitchen, and with the laptop that held the password manager's last unlocked session. The envelope's job is to survive the one event that takes everything in the house, so it has to be somewhere else: a relative, a close friend, a safe deposit box. The person holding it does not need to know what it opens, only to keep it and hand it over when asked.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The yearly drill, with a stopwatch<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Once a year, the second person sits down with the runbook and nothing else. The builder stays in the room but silent. The task: get one named photo back from the backup. Start a stopwatch. Every time the second person stalls, asks a question or guesses, mark the line of the runbook they were reading. Stop the clock when the photo opens.</p>
+        <p>Then fix the page at every mark, file the time, and reprint. The time is not a score for the person; it is a measure of the page. A runbook that has never been drilled is a promise, in exactly the sense session 3 used the word.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Never in a file in the repo, never in a prompt<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two easy mistakes undo all of this. The first is writing the backup password into a config file that lives with the setup's other files, where it gets copied into every backup, every sync and every folder someone shares. (Builder session 5 keeps it in a file only root can read on the box itself, and the real copies in the password manager and the envelope.) The second is pasting the runbook, password included, into an AI chat to tidy it up. A prompt is text you have sent to someone else's service; treat it like an email to a stranger.</p>
+        <p>Handling secrets for scripts and AI agents properly is its own subject: <a href="https://phoebefu6.github.io/learn-agent-secrets-access-with-phoebe/">learn-agent-secrets-access ↗</a> covers it in depth.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Encryption cuts both ways.</strong> restic encrypts stored data with AES-256 in counter mode and authenticates it with Poly1305-AES, and its documentation states plainly that losing the repository password means the data is irrecoverably lost. The same design that protects a stolen backup disk is the reason the password needs two homes that cannot be lost together. Source: restic documentation (stable), read 2026-12-14; restic v0.20.0.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Write your one-page runbook</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">No terminal, no box needed. A blank page, your notes from the earlier sessions, and twenty minutes. The aim is a page your second person could follow tomorrow, and a date when they will prove it. Below is how Hollow Lane's page looked after its second draft.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The filled Hollow Lane runbook, constructed. Row 1, what runs where: mini PC under the TV runs photos, notes and media; backups go to a USB disk in the hall cupboard and a cloud bucket. Row 2, how to log in: admin login and backup password are in the family password manager under Box; sealed paper copy held by a relative. Row 3, how to tell it is broken: phones stop uploading photos, the notes page does not open at box, the box light is off; first step, restart and wait five minutes. Row 4, how to restore: one file or the whole box, steps on the back, timed in builder session 6. Row 5, who to call: Adult A, then the relative who holds the envelope, then the friend who helped set up the mesh. Row 6, when to give up: down more than 7 days or no restore works, move photos to a rented service. Footer: last drill, time to restore one photo, next drill, left blank to fill in.">
+        <defs>
+          <filter id="a6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="79" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #17231C; }
+          .a6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4B5A51; }
+          .a6dB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A3300; }
+          .a6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #004D13; }
+        </style>
+
+        <g filter="url(#a6dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="30" width="820" height="36" rx="6" transform="rotate(-0.2 440 48)" fill="#EEF7F0"/>
+          <rect x="30" y="74" width="820" height="46" rx="6" transform="rotate(0.2 440 97)" fill="#FFFFFF"/>
+          <rect x="30" y="124" width="820" height="46" rx="6" transform="rotate(-0.2 440 147)" fill="#FFFFFF"/>
+          <rect x="30" y="174" width="820" height="46" rx="6" transform="rotate(0.2 440 197)" fill="#FFFFFF"/>
+          <rect x="30" y="224" width="820" height="46" rx="6" transform="rotate(-0.2 440 247)" fill="#FFFFFF"/>
+          <rect x="30" y="274" width="820" height="46" rx="6" transform="rotate(0.2 440 297)" fill="#FFFFFF"/>
+          <rect x="30" y="324" width="820" height="46" rx="6" transform="rotate(-0.2 440 347)" fill="#FFFFFF"/>
+          <rect x="30" y="378" width="820" height="34" rx="6" transform="rotate(0.1 440 395)" fill="#FFF6DE"/>
+          <path d="M250 78 L250 366"/>
+        </g>
+
+        <text class="a6dH" x="46" y="53">HOLLOW LANE · RUNBOOK v2 · reprinted after every drill</text>
+        <text class="a6dA" x="834" y="53" text-anchor="end">Constructed.</text>
+
+        <text class="a6dL" x="46" y="101">1 · What runs where</text>
+        <text class="a6dS" x="264" y="94">Mini PC under the TV: photos, notes, media. Reach it at "box" on the family mesh.</text>
+        <text class="a6dS" x="264" y="110">Backups: USB disk in the hall cupboard, plus a cloud bucket. Both keep old versions.</text>
+
+        <text class="a6dL" x="46" y="151">2 · How to log in</text>
+        <text class="a6dS" x="264" y="144">Admin login and backup password: family password manager, entry "Box".</text>
+        <text class="a6dS" x="264" y="160">Sealed paper copy of both: held by a relative. No password is written on this page.</text>
+
+        <text class="a6dL" x="46" y="201">3 · How to tell it is broken</text>
+        <text class="a6dS" x="264" y="194">Phones stop uploading photos · notes page will not open at "box" · the box light is off.</text>
+        <text class="a6dS" x="264" y="210">First step: press the power button, wait five minutes, check again.</text>
+
+        <text class="a6dL" x="46" y="251">4 · How to restore</text>
+        <text class="a6dS" x="264" y="244">One file, or the whole box onto a blank drive: steps on the back of this page.</text>
+        <text class="a6dS" x="264" y="260">Written and timed in builder session 6. Use the one-file recipe first.</text>
+
+        <text class="a6dL" x="46" y="301">5 · Who to call</text>
+        <text class="a6dS" x="264" y="294">Adult A first. Then the relative who holds the envelope.</text>
+        <text class="a6dS" x="264" y="310">Then the friend who helped set up the mesh (number in the family address book).</text>
+
+        <text class="a6dL" x="46" y="351">6 · When to give up</text>
+        <text class="a6dS" x="264" y="344">Down more than 7 days, or no restore recipe works: move photos to a rented service.</text>
+        <text class="a6dS" x="264" y="360">The cost of that switch is on the session 5 cost sheet. No guilt; this line was agreed.</text>
+
+        <text class="a6dB" x="46" y="400">last drill ________ · one photo restored in ____ min · next drill ________ · by ________</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every line is something a non-builder can do or check; not one line is a password</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write your dependency list first.</strong> Who uses the box, from which device, through which app, and what they would notice first if it stopped. Five to ten lines. This becomes the "back to normal" test for section 4.</p>
+      </div>
+      <div class="step">
+        <p><strong>Draft the six sections from your rough notes.</strong> Pull from what you already made: the access map (session 4) for section 1, the RPO and RTO sheet (session 3) for section 4, the cost sheet (session 5) for section 6. Rough is fine. Then let an AI tidy it, with the guard rails below. Strip every password and key out of your notes before you paste anything.</p>
+        <div class="prompt-box good"><span class="label">★ Turn rough notes into a one-page runbook</span>Below are my rough notes about a small home server. Turn them into a one-page runbook
+for a NON-technical family member, with exactly these six headings:
+1. What runs where  2. How to log in  3. How to tell it is broken
+4. How to restore  5. Who to call  6. When to give up
+
+Rules:
+- Plain words, short lines, no jargon without a one-line explanation.
+- Section 2 says WHERE each key is kept (e.g. "password manager, entry Box";
+  "sealed envelope held by a relative"). It never contains a password, key,
+  recovery code or token. If my notes contain anything that looks like one,
+  do not repeat it: replace it with [REMOVED - store in password manager]
+  and tell me at the end which line it was on.
+- Section 3: at most three signs someone can check WITHOUT logging in,
+  each with one first step.
+- Section 4: do not invent commands. Write "steps on the back of this page".
+- Section 6: one line with a clear trigger (days down, or no restore works).
+- Fit on one printed page.
+
+My notes:
+&lt;paste your notes here, with every password already removed&gt;</div>
+      </div>
+      <div class="step">
+        <p><strong>Name your second person, and your envelope holder.</strong> The second person lives in the house and will run the drill. The envelope holder lives somewhere else and only keeps a sealed copy of the two keys. They can be different people, and usually should be.</p>
+        <div class="prompt-box good"><span class="label">★ The two names, on paper</span>Second person (runs the drill, lives here): ____________
+Envelope holder (keeps the sealed keys, lives elsewhere): ____________
+Keys in the envelope: backup repository password, mesh admin login
+Written by hand. Never typed into a file or a chat.</div>
+      </div>
+      <div class="step">
+        <p><strong>Plan the first drill.</strong> Pick a date within the next month, then the same week every year after. Choose the photo in advance and write its name down. Decide who holds the stopwatch and that the builder stays silent. Put it in the shared family calendar, not your own.</p>
+      </div>
+      <div class="step">
+        <p><strong>Decide where the two copies of the runbook live.</strong> The text file goes beside the backups; the printout goes in a drawer everyone knows. Write both locations on the page itself, at the bottom, so whoever finds one copy knows the other exists.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The runbook that hands over the house keys</span>Box admin: admin / [the actual password]
+Backup password: [the actual password]
+If broken, SSH in and run the restore script.
+(a secret anyone can read, and an instruction only the builder can follow)</div>
+
+    <div class="callout tip">
+      <p><strong>Write it for the worst day, not the average one.</strong> The reader is stressed, the builder is unreachable and something precious is missing. Every line that needs the builder's memory to make sense is a line that will fail on that day. The drill is how you find those lines while it is still calm.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before you close the leader track</h2>
+      <span class="tag exercise">45 min</span>
+    </div>
+    <ol>
+      <li><strong>Finish the runbook</strong> on one page, read it aloud to your second person, and fix every line they ask about.</li>
+      <li><strong>Seal the envelope:</strong> write the backup repository password and the mesh admin login by hand, seal it, and hand it to your envelope holder outside the home. Confirm both keys are also in the password manager.</li>
+      <li><strong>Store both runbook copies:</strong> the text file beside the backups, the printout in the agreed drawer. Check that neither one contains a password.</li>
+      <li><strong>Run the first drill</strong> on the date you booked: one photo, the runbook only, stopwatch on. Write down the time and every place they stalled, then fix the page and reprint.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Why does the sealed paper copy of the recovery keys go to someone outside the home?</p>
+      <button class="qopt" type="button">A · Because paper copies are more secure than a password manager</button>
+      <button class="qopt" type="button">B · So that a fire, flood or theft at home cannot take the box, the backups' keys and every other copy at once</button>
+      <button class="qopt" type="button">C · So the trusted person can log in and fix the box</button>
+      <button class="qopt" type="button">D · Because restic requires a printed password to restore</button>
+      <p class="qwhy">The same logic as the offsite backup: the envelope must survive the one event that takes everything in the house. The holder only keeps it; they do not need to know what it opens.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · The second person restores one photo using only the runbook, with a stopwatch running. What does the drill prove?</p>
+      <button class="qopt" type="button">A · That the backup software has no bugs</button>
+      <button class="qopt" type="button">B · That the second person is technical enough to run the box</button>
+      <button class="qopt" type="button">C · That the whole box can be rebuilt in under an hour</button>
+      <button class="qopt" type="button">D · That someone other than the builder can bring data back from the page alone, and where the page needs fixing</button>
+      <p class="qwhy">The time measures the page, not the person. Every stall marks a line that only made sense in the builder's head; fixing those lines is the point of the drill.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Which of these never goes in the runbook?</p>
+      <button class="qopt" type="button">A · The backup repository password itself</button>
+      <button class="qopt" type="button">B · The name of the password manager entry that holds it</button>
+      <button class="qopt" type="button">C · The trigger for switching to a rented service</button>
+      <button class="qopt" type="button">D · Three signs that the box is broken</button>
+      <p class="qwhy">The runbook says where the keys are, never the keys. It is kept beside the backups and printed in a drawer, so anything written on it is readable by anyone who finds either copy.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">"Losing your password means that your data is irrecoverably lost."; AES-256 in counter mode, authenticated with Poly1305-AES</span><span class="note">restic documentation (stable), read 2026-12-14; restic v0.20.0</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">One copy offsite, the reason the sealed key copy leaves the house</span><span class="note">CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Bus factor, the six runbook sections, two key homes and the yearly drill</span><span class="note">Practitioner norm, framed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane, its "could anyone else restore the photos?" question, its runbook drafts and its filled page</span><span class="note">Constructed for teaching; your numbers will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Bus factor of one</b><span>The weakest part of a home box is the one person who knows it. A runbook and a second person fix that.</span></div>
+      <div class="cheat-item"><b>Six sections, one page</b><span>What runs where, how to log in, how to tell it is broken, how to restore, who to call, when to give up.</span></div>
+      <div class="cheat-item"><b>Two runbook copies</b><span>A text file beside the backups and a printout in a known drawer. Readable when the box is not.</span></div>
+      <div class="cheat-item"><b>Two homes per key</b><span>Password manager plus a sealed paper copy held by a trusted person outside the home.</span></div>
+      <div class="cheat-item"><b>Never written down</b><span>No password in the runbook, in a file in the repo, or in a prompt to any AI.</span></div>
+      <div class="cheat-item"><b>The yearly drill</b><span>Second person, runbook only, one photo, stopwatch on. Fix the page where they stalled.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>That is the leader track done: you can now decide what to host, name what can go wrong, demand restores instead of promises, keep everything off the open internet, price it honestly, and hand it over. Well done. If you want to build it with your own hands, start at <a href="b1-first-login-locked-down.html">builder session 1, First login, locked down</a>, and when your copies exist, run them through <a href="b7-the-restore-odds-bench.html">the restore-odds bench in builder session 7</a> to see what your drill does to the odds.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 6 of 6 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a5-the-real-running-cost.html">← Prev: The real running cost</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

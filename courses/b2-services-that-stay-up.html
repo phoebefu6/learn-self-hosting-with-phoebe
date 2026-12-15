@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 2 of 8. A systemd unit that restarts after a crash and comes back after a reboot, journalctl to read what happened while you slept, and a nightly timer that catches up if the box was off. Practice path: a local virtual machine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Services that stay up - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 2 of 8. Unit files, Restart=on-failure, journalctl and timers with Persistent=true. Work that survives a crash, a reboot and a night with the power off.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b2-services-that-stay-up.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Services that stay up - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 2 of 8. Work that survives a crash, a reboot and a night with the power off.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 2 · Services that stay up - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 2 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 2 of 8</div>
+    <h1>Services that <span class="accent">stay up</span></h1>
+    <p class="sub">A program you started by hand in a terminal is gone the moment that terminal closes, the program crashes or the power blinks. Tonight you hand that job to systemd: a unit file that starts your service at boot and restarts it after a failure, the journal that keeps its logs, and a timer that runs a nightly job and catches up when the box was switched off. No box yet? A local virtual machine runs every command on this page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Building</span>
+      <span class="chip audience">Builders, comfortable in a terminal</span>
+      <span class="chip audience">The locked box from session 1, or a VM</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Units, logs, timers</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: heartbeat and a nightly report</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 left you a locked box that runs nothing. Before the photo library and the notes app arrive in containers next session, you need the layer underneath that decides what runs, what comes back after a crash, and where the evidence goes. On Debian, Ubuntu and Raspberry Pi OS that layer is systemd. Learn it on a tiny service you wrote yourself, where breaking it costs nothing.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A <code>heartbeat</code> service that starts at boot, writes one line a minute, and comes back on its own when you kill it; the one <code>journalctl</code> command that shows you why anything stopped; and a <code>disk-report</code> timer that writes a disk-usage report every night at 02:30, or at the next boot if the box was off. Plus five checks that prove all of it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the unit file and Restart=on-failure</span>
+      <h2>Write it down once, and systemd keeps it running</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A unit file is a short, plain text contract with systemd: what to run, as whom, after what, what to do when it fails, and which boot target pulls it in. Three sections, a dozen lines, and the service no longer depends on you being logged in.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 266" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The life of a service with Restart=on-failure. Boot reaches multi-user.target, which starts the enabled unit. The service is active and running ExecStart. If it crashes with a non-zero exit, systemd waits RestartSec, default 100 milliseconds, then runs ExecStart again and the service is active once more: that loop repeats for every failure. A clean stop, either systemctl stop or the program exiting with code 0, leaves the service inactive and it stays stopped, because on-failure only restarts after a failure.">
+        <defs>
+          <filter id="b2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b2aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b2aV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b2aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b2aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b2aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="30" width="150" height="80" rx="8" transform="rotate(-0.5 95 70)" fill="#FFFFFF"/>
+          <rect x="195" y="30" width="150" height="80" rx="8" transform="rotate(0.4 270 70)" fill="#00731D" stroke="#004D13"/>
+          <rect x="370" y="30" width="150" height="80" rx="8" transform="rotate(-0.5 445 70)" fill="#FFF6DE"/>
+          <rect x="545" y="30" width="150" height="80" rx="8" transform="rotate(0.4 620 70)" fill="#FFFFFF"/>
+          <rect x="720" y="30" width="150" height="80" rx="8" transform="rotate(-0.4 795 70)" fill="#EEF7F0"/>
+          <path d="M172 70 L191 70" marker-end="url(#b2aAr)"/>
+          <path d="M347 70 L366 70" marker-end="url(#b2aAr)"/>
+          <path d="M522 70 L541 70" marker-end="url(#b2aAr)"/>
+          <path d="M697 70 L716 70" marker-end="url(#b2aAr)"/>
+          <path d="M795 114 L795 142 L290 142 L290 118" marker-end="url(#b2aAr)"/>
+          <path d="M230 114 L230 168" marker-end="url(#b2aAr)"/>
+          <rect x="20" y="174" width="850" height="56" rx="8" transform="rotate(0.2 445 202)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b2aV" x="32" y="54">1</text>
+        <text class="b2aL" x="32" y="76">Boot</text>
+        <text class="b2aS" x="32" y="94">WantedBy pulls it in</text>
+        <text class="b2aW" x="207" y="54">2</text>
+        <text class="b2aW" x="207" y="76">Active (running)</text>
+        <text class="b2aW" x="207" y="94">ExecStart= runs</text>
+        <text class="b2aV" x="382" y="54">3</text>
+        <text class="b2aL" x="382" y="76">Crash</text>
+        <text class="b2aS" x="382" y="94">exits non-zero</text>
+        <text class="b2aV" x="557" y="54">4</text>
+        <text class="b2aL" x="557" y="76">Wait RestartSec</text>
+        <text class="b2aS" x="557" y="94">default 100ms</text>
+        <text class="b2aV" x="732" y="54">5</text>
+        <text class="b2aL" x="732" y="76">Restart</text>
+        <text class="b2aS" x="732" y="94">ExecStart= again</text>
+
+        <text class="b2aB" x="330" y="134">Restart=on-failure: every failure loops back to active</text>
+        <text class="b2aS" x="120" y="160">you stop it</text>
+
+        <text class="b2aL" x="36" y="198">Clean stop: systemctl stop, or the program exits with code 0</text>
+        <text class="b2aS" x="36" y="218">inactive, and it stays that way: on-failure restarts after a failure, never after you asked it to stop</text>
+
+        <text class="b2aN" x="20" y="252">A process killed by SIGKILL also counts as a failure; SIGTERM counts as clean. Check systemd.service at source.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a failure loops back to running after RestartSec; a clean stop leaves the service stopped, which is exactly what you want when you are the one stopping it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The unit file, line by line<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Your own units live in <code>/etc/systemd/system/</code>, named after the service: <code>heartbeat.service</code>. Package units live elsewhere and get overwritten on update; this folder is yours.</p>
+        <table class="clean">
+          <tr><th>Section · line</th><th>What it says</th><th>Why it matters</th></tr>
+          <tr><td><code>[Unit]</code> <code>Description=</code></td><td>A human name</td><td>It is what you see in <code>systemctl status</code> and the journal</td></tr>
+          <tr><td><code>[Unit]</code> <code>After=network-online.target</code></td><td>Start after the network is up</td><td>Ordering only; pair it with <code>Wants=network-online.target</code> so the target is actually pulled in</td></tr>
+          <tr><td><code>[Service]</code> <code>User=</code></td><td>Run as this account, not root</td><td>A bug in the program can only touch what that user may touch</td></tr>
+          <tr><td><code>[Service]</code> <code>ExecStart=</code></td><td>The full path of what to run</td><td>Absolute path, no shell tricks; it is the one command systemd watches</td></tr>
+          <tr><td><code>[Service]</code> <code>Restart=on-failure</code></td><td>Restart after a failure, not after a clean stop</td><td>The systemd documentation recommends it for long-running services</td></tr>
+          <tr><td><code>[Service]</code> <code>RestartSec=</code></td><td>How long to wait before restarting</td><td>Default 100ms; a few seconds gives a crashing program room to breathe</td></tr>
+          <tr><td><code>[Install]</code> <code>WantedBy=multi-user.target</code></td><td>Which boot target pulls it in</td><td>This is what <code>enable</code> hooks into, so it starts at every boot</td></tr>
+        </table>
+        <p>After writing or changing a unit, run <code>sudo systemctl daemon-reload</code> so systemd rereads it, then <code>sudo systemctl enable --now heartbeat</code>: enable for every future boot, and start it right now.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>on-failure, always, or no: choosing on purpose<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>Restart=no</code> (the default) never restarts. <code>Restart=always</code> restarts even after a clean exit, so a program that finishes its work normally is started again, forever. <code>Restart=on-failure</code> restarts after a non-zero exit code, an unclean signal (SIGKILL, a segfault), a timeout or a watchdog trip, and leaves a clean stop alone. That last part is why it suits a home box: when you run <code>systemctl stop</code> to do maintenance, the service stays down until you start it.</p>
+        <p>One subtlety worth checking at the source (<code>man systemd.service</code>): SIGTERM, SIGHUP, SIGINT and SIGPIPE count as a clean end. A plain <code>kill PID</code> sends SIGTERM, so it will not trigger a restart under on-failure. To simulate a real crash, send SIGKILL, which is what the build-along does.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>enable, start, and the difference that bites<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>start</code> runs it now. <code>enable</code> hooks it into the boot target, so it runs at the next boot. They are independent: a service you only started is gone after a reboot, and a service you only enabled does nothing until the next boot. <code>enable --now</code> does both. <code>systemctl is-enabled</code> and <code>systemctl is-active</code> answer the two questions separately, which is why both are in tonight's checks. Shell basics behind these commands: <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">Learn Command Line with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The documented default advice.</strong> The systemd.service manual page describes <code>Restart=on-failure</code> as the recommended choice for long-running services, and documents <code>RestartSec</code> with a default of 100ms. Both are one line each in the unit you write tonight. Source: systemd man pages (freedesktop.org), read 2026-12-14.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The program that lived in a terminal.</strong> Before this project, the photo app at Hollow Lane ran because one adult had started it in a terminal window on the mini PC and left it there. A short power cut one Sunday rebooted the box; nothing started again, and nobody noticed until a teenager asked, three days later, why her phone kept saying "waiting to upload". Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers journalctl and the start-limit brake</span>
+      <h2>Read what happened while you slept</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Everything a service prints, and every start, stop and restart systemd performs on it, lands in the journal. You do not go looking for a log file; you ask by unit name. And when a service fails over and over, systemd has a brake that stops the loop so the evidence is not buried.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A crash loop on a timeline. A unit with a bad setting and Restart=on-failure starts and crashes five times in a row, with RestartSec between tries. All five starts fall inside the window set by StartLimitIntervalSec, so StartLimitBurst is reached and the brake engages: the unit is marked failed and systemd stops restarting it. Then you step in: read the journal, fix the cause, run systemctl reset-failed and start it again. The journal for the unit shows the same error line five times, and that repeat is the signature of a crash loop. Defaults for the window and the burst vary by version, so read them with systemctl show.">
+        <defs>
+          <filter id="b2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b2bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b2bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b2bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b2bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b2bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M90 82 L90 72 L458 72 L458 82"/>
+          <rect x="90" y="90" width="64" height="70" rx="6" transform="rotate(-0.6 122 125)" fill="#FFF6DE"/>
+          <rect x="166" y="90" width="64" height="70" rx="6" transform="rotate(0.5 198 125)" fill="#FFF6DE"/>
+          <rect x="242" y="90" width="64" height="70" rx="6" transform="rotate(-0.4 274 125)" fill="#FFF6DE"/>
+          <rect x="318" y="90" width="64" height="70" rx="6" transform="rotate(0.6 350 125)" fill="#FFF6DE"/>
+          <rect x="394" y="90" width="64" height="70" rx="6" transform="rotate(-0.5 426 125)" fill="#FFF6DE"/>
+          <path d="M462 125 L486 125" marker-end="url(#b2bAr)"/>
+          <rect x="490" y="90" width="170" height="70" rx="8" transform="rotate(0.4 575 125)" fill="#00731D" stroke="#004D13"/>
+          <path d="M664 125 L676 125" marker-end="url(#b2bAr)"/>
+          <rect x="680" y="90" width="170" height="70" rx="8" transform="rotate(-0.4 765 125)" fill="#FFFFFF"/>
+          <path d="M80 180 L850 180" marker-end="url(#b2bAr)"/>
+          <rect x="30" y="218" width="820" height="52" rx="8" transform="rotate(-0.2 440 244)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="b2bA" x="30" y="30">ONE UNIT, A BAD SETTING, RESTART=ON-FAILURE, RESTARTSEC=5S</text>
+        <text class="b2bA" x="104" y="62">StartLimitBurst starts inside StartLimitIntervalSec</text>
+
+        <text class="b2bL" x="102" y="116">start</text>
+        <text class="b2bB" x="102" y="136">crash</text>
+        <text class="b2bL" x="178" y="116">start</text>
+        <text class="b2bB" x="178" y="136">crash</text>
+        <text class="b2bL" x="254" y="116">start</text>
+        <text class="b2bB" x="254" y="136">crash</text>
+        <text class="b2bL" x="330" y="116">start</text>
+        <text class="b2bB" x="330" y="136">crash</text>
+        <text class="b2bL" x="406" y="116">start</text>
+        <text class="b2bB" x="406" y="136">crash</text>
+
+        <text class="b2bW" x="504" y="114">the brake</text>
+        <text class="b2bW" x="504" y="132">unit: failed</text>
+        <text class="b2bW" x="504" y="150">no more restarts</text>
+
+        <text class="b2bL" x="694" y="114">you step in</text>
+        <text class="b2bS" x="694" y="132">read the journal, fix,</text>
+        <text class="b2bS" x="694" y="148">reset-failed, start</text>
+
+        <text class="b2bS" x="90" y="200">gap between tries = RestartSec (5s here; the default is 100ms)</text>
+        <text class="b2bA" x="810" y="200">time</text>
+
+        <text class="b2bL" x="44" y="240">journalctl -u UNIT -p err: the same error line five times. That repeat is the crash loop.</text>
+        <text class="b2bS" x="44" y="258">Default window and burst vary by version: read yours with systemctl show -p StartLimitBurst UNIT</text>
+
+        <text class="b2bN" x="30" y="292">Timeline constructed for teaching; your counts and times will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - restarts handle a one-off crash; the brake stops a loop that a restart can never fix, and leaves the evidence in the journal for you</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four journalctl commands that cover most evenings<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Command</th><th>Shows</th><th>Use it when</th></tr>
+          <tr><td><code>journalctl -u heartbeat</code></td><td>Everything for one unit, oldest first</td><td>The first question about any service</td></tr>
+          <tr><td><code>journalctl -u heartbeat -f</code></td><td>Follows new lines as they arrive</td><td>You are about to break something on purpose</td></tr>
+          <tr><td><code>journalctl -u heartbeat --since today</code></td><td>Only today's lines</td><td>"Did it run last night?"</td></tr>
+          <tr><td><code>journalctl -u heartbeat -p err</code></td><td>Errors and worse</td><td>A long log and you only want the failures</td></tr>
+        </table>
+        <p><code>systemctl status heartbeat</code> shows the last few journal lines too, next to the state and how long it has been running, so it is a good first look before you dig.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Reading a crash loop<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A crash loop has a rhythm: your program's error, then systemd noting the failure, then a scheduled restart, then the same error again. The useful line is the first error in each round, not systemd's notes around it. Scroll up to the first round; later rounds only repeat it.</p>
+        <p>The brake is a pair of <code>[Unit]</code> settings: <code>StartLimitIntervalSec=</code> (the window) and <code>StartLimitBurst=</code> (how many starts are allowed inside it). Reach the limit and systemd marks the unit failed and stops trying. The defaults depend on your systemd version and distribution, so do not memorise a number; read the live values with <code>systemctl show -p StartLimitBurst -p StartLimitIntervalUSec heartbeat</code>, or set your own in the unit, as the build-along does. After fixing the cause, <code>sudo systemctl reset-failed heartbeat</code> clears the counter so a start is allowed again.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Does your journal survive a reboot?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Some systems keep the journal only in memory, so last night's evidence disappears at the next boot, which is exactly when you need it. Check yours: <code>journalctl --list-boots</code>. If it lists only the current boot after you have rebooted, the journal is not being kept on disk. Distributions differ and have changed this default between releases, so read your own release's documentation on the day before changing anything; on systemd, a journal kept on disk lives under <code>/var/log/journal/</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The loop a restart could not fix.</strong> At Hollow Lane, the SSD under the TV filled up with a teenager's phone backup. The photo service crashed on start, restarted, crashed again, and then stopped. <code>journalctl -u</code> with <code>-p err</code> showed one line repeated: "No space left on device". Restarting a fifth time would never have helped; deleting the duplicate backup did. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers timers instead of cron, and Persistent=true</span>
+      <h2>A nightly job that notices it was missed</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A timer is two files: a <code>.service</code> that does the job once, and a <code>.timer</code> with the same name that says when. The job's output goes to the same journal, it shows up in one list with every other timer, and with one line it catches up after a night the box spent switched off.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two nights for disk-report.timer, OnCalendar 02:30 with Persistent=true. Night 1: the box is on all night; at 02:30 the timer starts disk-report.service, which writes df -h output to /var/log/disk-report.txt. Night 2: the box is off from 23:00 until 07:10, so the 02:30 run is missed. At the 07:10 boot the timer sees the missed 02:30 and catches it up, running the job then. Without Persistent=true the next run would be 02:30 the following night. Times are constructed.">
+        <defs>
+          <filter id="b2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b2cHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="1.4" opacity=".5"/></pattern>
+        </defs>
+        <style>
+          .b2cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b2cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b2cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b2cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b2cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="180" y="60" width="670" height="50" rx="6" transform="rotate(-0.2 515 85)" fill="#EEF7F0"/>
+          <rect x="422" y="66" width="18" height="38" rx="3" transform="rotate(0.5 431 85)" fill="#9FD3AC"/>
+          <rect x="180" y="140" width="670" height="50" rx="6" transform="rotate(0.2 515 165)" fill="#FFFFFF"/>
+          <rect x="236" y="142" width="455" height="46" fill="url(#b2cHc)" stroke="none"/>
+          <rect x="422" y="146" width="18" height="38" rx="3" transform="rotate(-0.5 431 165)" fill="#FFF6DE" stroke-dasharray="4 4"/>
+          <rect x="691" y="146" width="18" height="38" rx="3" transform="rotate(0.5 700 165)" fill="#00731D" stroke="#004D13"/>
+          <rect x="258" y="156" width="66" height="19" rx="3" fill="#FFFFFF" stroke="none"/>
+          <path d="M180 214 L850 214"/>
+          <path d="M180 209 L180 219"/>
+          <path d="M431 209 L431 219"/>
+          <path d="M700 209 L700 219"/>
+          <path d="M850 209 L850 219"/>
+        </g>
+
+        <text class="b2cA" x="30" y="40">disk-report.timer · OnCalendar=*-*-* 02:30 · Persistent=true</text>
+
+        <text class="b2cH" x="30" y="82">Night 1</text>
+        <text class="b2cS" x="30" y="98">box on all night</text>
+        <text class="b2cL" x="452" y="82">02:30: the timer starts disk-report.service</text>
+        <text class="b2cS" x="452" y="98">df -h written to /var/log/disk-report.txt</text>
+
+        <text class="b2cH" x="30" y="162">Night 2</text>
+        <text class="b2cS" x="30" y="178">off 23:00 to 07:10</text>
+        <text class="b2cS" x="264" y="170">box off</text>
+        <text class="b2cL" x="718" y="162">07:10 boot</text>
+        <text class="b2cS" x="718" y="178">caught up now</text>
+
+        <text class="b2cB" x="380" y="204">02:30 missed</text>
+
+        <text class="b2cA" x="166" y="234">22:00</text>
+        <text class="b2cA" x="417" y="234">02:30</text>
+        <text class="b2cA" x="686" y="234">07:10</text>
+        <text class="b2cA" x="822" y="234">10:00</text>
+
+        <text class="b2cN" x="30" y="260">Persistent=true: at boot, the timer sees the 02:30 run was missed and catches it up.</text>
+        <text class="b2cN" x="30" y="280">Without it, the next run is 02:30 the following night. Times constructed; yours will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a timer remembers when it last ran; Persistent=true turns a missed night into a late run instead of no run</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The pair: a service that runs once, a timer that says when<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <ul>
+          <li><code>disk-report.service</code> has <code>Type=oneshot</code>: it runs its command, finishes, and is done. No <code>[Install]</code> section and no <code>Restart=</code>; the timer is what triggers it.</li>
+          <li><code>disk-report.timer</code> has <code>OnCalendar=*-*-* 02:30</code> (every day, any month, any year, at 02:30) and <code>Persistent=true</code>, and is enabled with <code>WantedBy=timers.target</code>. Same base name as the service, so it triggers that service without being told.</li>
+        </ul>
+        <p>You enable and start the <strong>timer</strong>, never the oneshot service. To test the job without waiting until 02:30, start the service by hand once. <code>systemctl list-timers</code> then shows every timer with its next and last run in one table, something a crontab never gave you.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a timer and not a cron line<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Cron still works, and many guides still use it. The reasons to prefer a timer on a home box are practical: the job's output and errors land in the journal under its own name, so <code>journalctl -u disk-report --since today</code> answers "did it run, and did it work"; <code>systemctl list-timers</code> shows when it last ran and when it runs next; and <code>Persistent=true</code> catches up a run missed while the box was off, which a plain cron line does not do. A box under a TV gets switched off more than a server in a rack.</p>
+        <p>Check a calendar expression before you trust it: <code>systemd-analyze calendar "*-*-* 02:30"</code> prints the next time it would fire. The full grammar is in <code>man systemd.time</code>; read it at the source on the day.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The power strip at bedtime.</strong> At Hollow Lane, the mini PC shares a power strip with the TV, and the family switches the strip off at night to save power. A cron job set for 02:30 simply never ran on those nights, and nothing said so. The same job as a timer with <code>Persistent=true</code> ran at breakfast instead, and the journal showed when. (The better fix, a separate socket for the box, came later.) Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>A heartbeat that comes back, and a report that runs at night</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: run these over SSH on the locked box from session 1. Practice path: run the same commands in a local virtual machine (Debian or Ubuntu Server) or on a spare old laptop. The names <code>heartbeat</code> and <code>disk-report</code> are examples; keep them for tonight so the checks match. Where output is shown, it is the kind you should see, and your output will differ.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks, each with the command to run and what a pass looks like. Enabled: systemctl is-enabled heartbeat prints enabled. Active: systemctl is-active heartbeat prints active. Restarts after a kill: after sending SIGKILL, systemctl show -p NRestarts heartbeat shows a count of 1 or more. Logs visible: journalctl -u heartbeat --since today shows a restart line and then fresh heartbeat lines. Timer listed: systemctl list-timers disk-report.timer shows the next run at 02:30.">
+        <defs>
+          <filter id="b2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b2dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b2dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b2dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b2dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="30" rx="6" transform="rotate(0.2 440 73)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="820" height="30" rx="6" transform="rotate(-0.2 440 109)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="820" height="30" rx="6" transform="rotate(0.2 440 145)" fill="#FFFFFF"/>
+          <rect x="30" y="166" width="820" height="30" rx="6" transform="rotate(-0.2 440 181)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="820" height="30" rx="6" transform="rotate(0.2 440 217)" fill="#FFFFFF"/>
+          <path d="M216 24 L216 230"/>
+          <path d="M586 24 L586 230"/>
+        </g>
+        <text class="b2dH" x="44" y="41">the check</text>
+        <text class="b2dH" x="230" y="41">run this</text>
+        <text class="b2dH" x="600" y="41">a pass looks like</text>
+
+        <text class="b2dL" x="44" y="78">1 enabled</text>
+        <text class="b2dS" x="230" y="78">systemctl is-enabled heartbeat</text>
+        <text class="b2dS" x="600" y="78">enabled</text>
+
+        <text class="b2dL" x="44" y="114">2 active</text>
+        <text class="b2dS" x="230" y="114">systemctl is-active heartbeat</text>
+        <text class="b2dS" x="600" y="114">active</text>
+
+        <text class="b2dL" x="44" y="150">3 restarts after kill</text>
+        <text class="b2dS" x="230" y="150">systemctl show -p NRestarts heartbeat</text>
+        <text class="b2dS" x="600" y="150">NRestarts=1 or more, after a kill</text>
+
+        <text class="b2dL" x="44" y="186">4 logs visible</text>
+        <text class="b2dS" x="230" y="186">journalctl -u heartbeat --since today</text>
+        <text class="b2dS" x="600" y="186">a restart line, then fresh beats</text>
+
+        <text class="b2dL" x="44" y="222">5 timer listed</text>
+        <text class="b2dS" x="230" y="222">systemctl list-timers disk-report.timer</text>
+        <text class="b2dS" x="600" y="222">NEXT shows the coming 02:30</text>
+
+        <text class="b2dN" x="30" y="254">Each check has one right kind of answer; anything else means stop and read the journal before going on.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five checks that prove the service runs, survives a kill, leaves evidence, and that the nightly job is scheduled</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the program.</strong> A shell loop that writes one line a minute, both to a file and to standard output, which systemd sends to the journal.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo tee /usr/local/bin/heartbeat.sh &gt; /dev/null &lt;&lt;'EOF'
+#!/bin/sh
+# one line a minute: to a file, and to the journal via stdout
+while true; do
+  echo "$(date -Is) heartbeat" | tee -a /var/lib/heartbeat/beat.log
+  sleep 60
+done
+EOF
+sudo chmod 755 /usr/local/bin/heartbeat.sh</div>
+      </div>
+      <div class="step">
+        <p><strong>Give it its own account and one folder.</strong> A system user with no shell and no home, allowed to write exactly one place.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo useradd --system --no-create-home --shell /usr/sbin/nologin heartbeat
+sudo mkdir -p /var/lib/heartbeat
+sudo chown heartbeat:heartbeat /var/lib/heartbeat</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the unit.</strong> The heartbeat does not need the network; the two network lines are there so the pattern is right when you copy it for a real service. The start-limit values are example choices, set explicitly so you are not relying on a default you have not read.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo tee /etc/systemd/system/heartbeat.service &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Heartbeat, one line a minute
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+User=heartbeat
+ExecStart=/usr/local/bin/heartbeat.sh
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF</div>
+      </div>
+      <div class="step">
+        <p><strong>Load, enable, start, and watch.</strong> Leave the follow running in this terminal for the next step; <code>Ctrl+C</code> leaves it.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, terminal 1</span>sudo systemctl daemon-reload
+sudo systemctl enable --now heartbeat
+systemctl is-enabled heartbeat      # check 1: enabled
+systemctl is-active heartbeat       # check 2: active
+journalctl -u heartbeat -f          # a new line every minute</div>
+      </div>
+      <div class="step">
+        <p><strong>Kill it, and watch it come back.</strong> From a second SSH session, send SIGKILL, which counts as a failure. Terminal 1 should show the failure, then, about five seconds later, a fresh start and new beats. Then compare a clean stop: it stays stopped.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, terminal 2</span>sudo systemctl kill -s KILL heartbeat.service
+sleep 6
+systemctl is-active heartbeat                    # active again
+systemctl show -p NRestarts heartbeat            # check 3: NRestarts=1 (or more)
+journalctl -u heartbeat --since today            # check 4: the restart, then beats
+
+sudo systemctl stop heartbeat
+sleep 6
+systemctl is-active heartbeat                    # inactive: a clean stop is not a failure
+sudo systemctl start heartbeat</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the nightly report: a oneshot service and its timer.</strong> The service runs as root because it writes under <code>/var/log</code>.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo tee /etc/systemd/system/disk-report.service &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Nightly disk-usage report
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'df -h &gt; /var/log/disk-report.txt'
+EOF
+
+sudo tee /etc/systemd/system/disk-report.timer &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Run disk-report every night at 02:30
+
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF</div>
+      </div>
+      <div class="step">
+        <p><strong>Enable the timer, test the job once by hand, and list it.</strong> Enable the timer only; the timer triggers the service.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>systemd-analyze calendar "*-*-* 02:30"          # when it would fire next
+sudo systemctl daemon-reload
+sudo systemctl enable --now disk-report.timer
+sudo systemctl start disk-report.service          # run once now, as a test
+cat /var/log/disk-report.txt                      # your disks, your numbers
+systemctl list-timers disk-report.timer           # check 5: NEXT is the coming 02:30</div>
+      </div>
+      <div class="step">
+        <p><strong>Optional: let a coding agent read along.</strong> If an AI assistant helps on the laptop, give it the plan and keep it explaining rather than deciding.</p>
+        <div class="prompt-box good"><span class="label">★ A prompt that keeps you in charge</span>I am writing a systemd service and timer on a Debian-family box:
+heartbeat.service with Restart=on-failure and RestartSec=5s, and
+disk-report.timer with OnCalendar=*-*-* 02:30 and Persistent=true.
+Review my unit files line by line and say what each line does.
+Tell me which command proves each of: enabled, active, restarts after
+SIGKILL, logs in the journal, timer listed. Do not run anything yourself.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>nohup ./photo-app &amp;   in a terminal, and hope it is still there tomorrow
+Restart=always with the default RestartSec on a program that crashes on start
+A cron line at 02:30 on a box that is switched off at night
+Logs written to a file in the app folder that nobody reads</div>
+
+    <div class="callout tip">
+      <p><strong>A unit that will not start?</strong> Run <code>systemctl status heartbeat</code> and then <code>journalctl -u heartbeat -p err</code>. The usual causes tonight: a typo in the path after <code>ExecStart=</code>, a script without <code>chmod 755</code>, or the <code>heartbeat</code> user unable to write <code>/var/lib/heartbeat</code>. Fix, <code>daemon-reload</code> if you changed the unit, <code>reset-failed</code> if the brake engaged, then start again.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Reboot the box</strong> and run all five checks without starting anything by hand. The heartbeat must be active and the timer listed. Then run <code>journalctl --list-boots</code> to see whether your journal kept the previous boot.</li>
+      <li><strong>Trip the brake on purpose.</strong> Point <code>ExecStart=</code> at a path that does not exist, <code>daemon-reload</code>, start it, and read the crash loop with <code>journalctl -u heartbeat -p err</code>. Note how many tries happened before the unit was marked failed, then fix the path and use <code>reset-failed</code>.</li>
+      <li><strong>Test the catch-up.</strong> On the practice VM, shut it down before 02:30 and boot it the next morning. Check <code>systemctl list-timers disk-report.timer</code> for the LAST column, and the timestamp on <code>/var/log/disk-report.txt</code>. Write down what you saw.</li>
+      <li><strong>Add a page to your runbook:</strong> each service and timer on the box, what it does, which user it runs as, and the one command that shows its logs. No passwords in it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A service has <code>Restart=on-failure</code>. You run <code>sudo systemctl stop</code> on it. What happens next?</p>
+      <button class="qopt" type="button">A · systemd restarts it after RestartSec, as with any stop</button>
+      <button class="qopt" type="button">B · It stays stopped: a clean stop is not a failure, so on-failure does not restart it</button>
+      <button class="qopt" type="button">C · It restarts at the next full minute</button>
+      <button class="qopt" type="button">D · It is disabled and will not start at the next boot either</button>
+      <p class="qwhy">on-failure restarts after a non-zero exit or an unclean signal such as SIGKILL. A stop you asked for is clean, so the service stays down until you start it, and stopping does not change whether it is enabled for the next boot.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A timer has <code>OnCalendar=*-*-* 02:30</code>. The box is off from 23:00 to 07:10. What does <code>Persistent=true</code> change?</p>
+      <button class="qopt" type="button">A · It keeps the box awake until the job has run</button>
+      <button class="qopt" type="button">B · It runs the job every minute until it succeeds</button>
+      <button class="qopt" type="button">C · Nothing: a missed run is always skipped until the next 02:30</button>
+      <button class="qopt" type="button">D · At the 07:10 boot the timer sees the 02:30 run was missed and catches it up</button>
+      <p class="qwhy">The timer remembers when it last fired. With Persistent=true, a run missed while the box was off is caught up at the next start; without it, the next run is 02:30 the following night.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Your <code>heartbeat</code> service crashed overnight. Where do you look first?</p>
+      <button class="qopt" type="button">A · The journal, by unit name: <code>journalctl -u heartbeat</code>, with <code>-p err</code> to see only the errors</button>
+      <button class="qopt" type="button">B · The unit file in /etc/systemd/system, which records each crash</button>
+      <button class="qopt" type="button">C · The crontab, which logs every service</button>
+      <button class="qopt" type="button">D · Nowhere: a crashed service leaves no record</button>
+      <p class="qwhy">Everything the service printed, and every start, failure and restart systemd performed, is in the journal under the unit's name. The unit file only describes the service; it records nothing.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Restart=on-failure recommended for long-running services, RestartSec default 100ms, journalctl -u, OnCalendar= and Persistent=true catching up a missed run</span><span class="note">systemd man pages (freedesktop.org), read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Which signals count as clean, StartLimitBurst and StartLimitIntervalSec, reset-failed, NRestarts, network-online.target, systemctl kill, systemd-analyze calendar, journal storage</span><span class="note">systemd and Debian documentation: read at source on the day; defaults vary by version</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Hollow Lane household, its terminal-bound photo app, its full SSD and its power strip</span><span class="note">Constructed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The heartbeat and disk-report units, start-limit example values, timelines and example outputs</span><span class="note">Constructed for teaching; your output will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Unit file</b><span>/etc/systemd/system/NAME.service: [Unit] Description, After; [Service] User, ExecStart, Restart; [Install] WantedBy.</span></div>
+      <div class="cheat-item"><b>Load and run</b><span>sudo systemctl daemon-reload, then sudo systemctl enable --now NAME. Enable is boot; start is now.</span></div>
+      <div class="cheat-item"><b>on-failure</b><span>Restarts after a crash or SIGKILL, after RestartSec (default 100ms). A clean stop stays stopped.</span></div>
+      <div class="cheat-item"><b>Logs</b><span>journalctl -u NAME, with -f to follow, --since today, -p err for errors only.</span></div>
+      <div class="cheat-item"><b>The brake</b><span>StartLimitBurst starts inside StartLimitIntervalSec, then failed. Read with systemctl show; clear with reset-failed.</span></div>
+      <div class="cheat-item"><b>Timers</b><span>NAME.service (Type=oneshot) + NAME.timer (OnCalendar, Persistent=true). Enable the timer; check list-timers.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A box that keeps its own services running. Session 3 puts the photo library and the notes app in containers with Docker Compose: pinned versions, data in one known folder, and a restart policy that brings them back after a reboot, without publishing anything to the outside.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 2 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b1-first-login-locked-down.html">← Prev: First login, locked down</a> &nbsp;·&nbsp; <a href="b3-containers-on-one-box.html">Next: Containers on one box →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

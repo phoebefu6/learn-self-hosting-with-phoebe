@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 6 of 8. The restore drill: restore one file to a scratch folder, restore one whole service with its database dump, then rebuild the box on a blank drive, and write down how long each one really took.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The restore drill - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 6 of 8. One file, one service, the whole box on a blank drive. Three timed restores that turn a backup from a promise into proof.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b6-the-restore-drill.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The restore drill - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 6 of 8. Three timed restores: one file, one service, the whole box.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 6 · The restore drill - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 6 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 6 of 8</div>
+    <h1>The <span class="accent">restore drill</span></h1>
+    <p class="sub">Last session the box started writing encrypted snapshots every night. Nobody has opened one yet. Tonight you do, three times, with a stopwatch running: one file back from a scratch folder, one whole service stopped, restored and started, and the entire box rebuilt on a blank drive using nothing from the old one. The times you write down are the first honest numbers in your runbook.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Stretch</span>
+      <span class="chip audience">Builders, comfortable in a terminal</span>
+      <span class="chip audience">Debian-family Linux box or a local VM</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · File, service, whole box</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: three timed drills</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Leader session 3, <a href="a3-backups-and-restores.html">"Backups are a promise, restores are proof"</a>, put it plainly: an untested backup is a hope. Builder session 5 built the promise, two restic repositories and a nightly timer. Tonight collects the proof in three sizes, smallest first, because each drill uses the skills of the one before. The order matters for a second reason: the small drills are the ones you will actually need most weeks, and the big one is the one you only find out about on the worst day.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> One file restored to a scratch folder, compared and copied back; one service (the photo library) stopped, its folder moved aside, restored with its database dump and running again; the whole box rebuilt on a blank drive from the repository plus what you keep outside the box; and a drill log with three times in your own handwriting and a list of runbook fixes. Practice path: the local virtual machine from session 5 for drills 1 and 2, and a second, blank virtual machine for drill 3.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers restoring one file</span>
+      <h2>One file, via a scratch folder</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The most common restore is small: a note overwritten, a photo deleted, a config file you broke at midnight. The rule for all of them is the same. Restore into a scratch folder, look at what came back, and copy across only the file you need. The live folder is the last place a restore lands, never the first.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Restoring one file in four steps. Step 1, in the repository: restic ls latest /srv/apps/notes to find the path. Step 2, on the box but outside the live data: restore into the scratch folder /tmp/restore-test, with --dry-run -vv first. Step 3: compare the restored file with the live one and confirm it is the right version. Step 4, into the live data: copy back only the file you need with cp -a. Below, the wrong way: restic restore latest --target / straight into the live folder. Restore overwrites existing files by default, so today's good edits are replaced by last night's copy; use --dry-run -vv to see what would change first. restic mount browses every snapshot as folders, a read-only alternative to step 2.">
+        <defs>
+          <filter id="b6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b6aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b6aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b6aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b6aR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+          .b6aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b6aA" x="30" y="30">IN THE REPOSITORY</text>
+        <text class="b6aA" x="243" y="30">ON THE BOX, OUTSIDE LIVE DATA</text>
+        <text class="b6aA" x="669" y="30">INTO LIVE DATA</text>
+
+        <g filter="url(#b6aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="180" height="96" rx="8" transform="rotate(-0.5 120 92)" fill="#FFFFFF"/>
+          <rect x="243" y="44" width="180" height="96" rx="8" transform="rotate(0.4 333 92)" fill="#00731D" stroke="#004D13"/>
+          <rect x="456" y="44" width="180" height="96" rx="8" transform="rotate(-0.4 546 92)" fill="#FFFFFF"/>
+          <rect x="669" y="44" width="180" height="96" rx="8" transform="rotate(0.5 759 92)" fill="#EEF7F0"/>
+          <path d="M213 92 L238 92" marker-end="url(#b6aAr)"/>
+          <path d="M426 92 L451 92" marker-end="url(#b6aAr)"/>
+          <path d="M639 92 L664 92" marker-end="url(#b6aAr)"/>
+          <rect x="30" y="166" width="820" height="88" rx="8" transform="rotate(0.2 440 210)" fill="#FEF2F2" stroke="#991B1B"/>
+        </g>
+
+        <text class="b6aL" x="44" y="68">1 · Find it</text>
+        <text class="b6aS" x="44" y="92">restic ls latest</text>
+        <text class="b6aS" x="44" y="110">/srv/apps/notes</text>
+        <text class="b6aS" x="44" y="128">pick the exact path</text>
+
+        <text class="b6aW" x="257" y="68">2 · Scratch folder</text>
+        <text class="b6aW" x="257" y="94">/tmp/restore-test</text>
+        <text class="b6aW" x="257" y="118">--dry-run -vv first</text>
+
+        <text class="b6aL" x="470" y="68">3 · Compare</text>
+        <text class="b6aS" x="470" y="92">diff, ls -l, open it</text>
+        <text class="b6aS" x="470" y="110">is it the right version?</text>
+        <text class="b6aS" x="470" y="128">yesterday, or last week?</text>
+
+        <text class="b6aL" x="683" y="68">4 · Copy back</text>
+        <text class="b6aS" x="683" y="92">only the file you need</text>
+        <text class="b6aS" x="683" y="110">cp -a into live folder</text>
+        <text class="b6aS" x="683" y="128">everything else untouched</text>
+
+        <text class="b6aR" x="46" y="190">Wrong way: restic restore latest --target / straight into the live folder</text>
+        <text class="b6aS" x="46" y="212">Restore overwrites existing files by default: today's good edits are replaced by last night's copy.</text>
+        <text class="b6aS" x="46" y="232">Run --dry-run -vv before any restore that could touch live data, and read what it would change.</text>
+
+        <text class="b6aN" x="30" y="278">restic mount shows every snapshot as read-only folders: a browsing alternative to step 2.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the restore lands in a folder nobody uses; only the one file you checked crosses into live data</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Find the file, then restore it somewhere harmless<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>restic snapshots</code> lists every snapshot with its time and tags, so you can pick the night before the mistake rather than simply the newest. <code>restic ls latest /srv/apps/notes</code> lists the files inside one path of one snapshot; swap <code>latest</code> for a snapshot ID to look further back. When you know the exact path, restore just that path into a scratch folder: <code>restic restore latest --target /tmp/restore-test --include /srv/apps/notes/data/FILE</code>. restic recreates the full path under the target, so the file arrives at <code>/tmp/restore-test/srv/apps/notes/data/FILE</code>.</p>
+        <p>Then compare. <code>diff</code> for text, <code>ls -l</code> for size and time, or open it. Only when you are sure it is the version you want does <code>cp -a</code> copy it into the live folder, keeping its owner and permissions.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why never the live folder first<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>By default, <code>restic restore</code> overwrites files that already exist at the target. Point it at the live folder and every file in the restored path goes back to the snapshot's version, including the ones someone edited correctly this morning. One lost note becomes ten. The restic documentation offers <code>--dry-run</code> with <code>-vv</code> to print what a restore would do without writing anything; use it before any restore that could touch live data, and read the output instead of scrolling past it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Browsing with restic mount<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>When you do not know the exact path, or want to see how a file looked across several nights, <code>restic mount /mnt/restic</code> presents the repository as read-only folders: <code>snapshots/</code> holds one folder per snapshot, and <code>snapshots/latest/</code> always points at the newest. Browse it from a second terminal with <code>ls</code> and <code>cp</code>, then stop the mount with Ctrl-C in the first. It needs FUSE support on the box (on Debian-family systems the <code>fuse3</code> package). Mount is for looking; for anything bigger than a few files, a targeted <code>restore</code> is faster and leaves a clear record of what you did.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The shopping list that ate the recipes.</strong> At Hollow Lane, a teenager pasted a shopping list over the family recipe note on a Sunday. The adult who runs the box listed Saturday's snapshot, restored the single note file to <code>/tmp/restore-test</code>, read it to be sure the recipes were there, and copied only that file back. The notes the other three people had written that morning were untouched, which is exactly what a restore into the live folder would have undone. Constructed.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Overwrite is the default.</strong> The restic documentation describes restore's overwrite behaviour as replacing existing files at the target unless told otherwise, and offers <code>--dry-run</code> with verbose output to show what a restore would change before it changes anything. That is why the scratch folder is the habit, not a precaution for nervous people. Source: restic documentation (stable), read 2026-12-14; restic v0.20.0.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers restoring one service</span>
+      <h2>One service, with a safety net under it</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Sometimes a whole app goes wrong: an update scrambled its data, or its folder was damaged. Restoring a service means putting back its folder and its database together, then proving the app works. The one habit that makes it safe is that the broken copy is moved aside, never deleted, until the restored one has earned its place.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 334" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Restoring one service in six steps. 1 Stop: docker compose stop, the app goes quiet. 2 Move aside: mv photos to photos.old. 3 Restore: the folder and the database dump from the USB repository. 4 Load the dump: start the database container and feed it the dump with psql. 5 Start: docker compose up -d for all containers. 6 Check: are yesterday's photos there. Below steps 2 to 6, a safety net: /srv/apps/photos.old stays untouched; if step 6 fails, stop, move the restored folder aside, move .old back and start, and you are back where you began. After a day of normal use, remove the old copy with sudo rm -rf /srv/apps/photos.old. Never delete the live folder before the restored one has proven itself.">
+        <defs>
+          <filter id="b6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b6bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b6bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b6bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b6bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b6bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b6bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b6bA" x="30" y="24">THE PHOTO LIBRARY, RESTORED FROM THE USB REPOSITORY</text>
+
+        <g filter="url(#b6bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="125" height="96" rx="8" transform="rotate(-0.5 92 88)" fill="#FFFFFF"/>
+          <rect x="169" y="40" width="125" height="96" rx="8" transform="rotate(0.5 231 88)" fill="#FFF6DE"/>
+          <rect x="308" y="40" width="125" height="96" rx="8" transform="rotate(-0.4 370 88)" fill="#FFFFFF"/>
+          <rect x="447" y="40" width="125" height="96" rx="8" transform="rotate(0.4 509 88)" fill="#FFFFFF"/>
+          <rect x="586" y="40" width="125" height="96" rx="8" transform="rotate(-0.5 648 88)" fill="#FFFFFF"/>
+          <rect x="725" y="40" width="125" height="96" rx="8" transform="rotate(0.5 787 88)" fill="#00731D" stroke="#004D13"/>
+          <path d="M157 88 L165 88" marker-end="url(#b6bAr)"/>
+          <path d="M296 88 L304 88" marker-end="url(#b6bAr)"/>
+          <path d="M435 88 L443 88" marker-end="url(#b6bAr)"/>
+          <path d="M574 88 L582 88" marker-end="url(#b6bAr)"/>
+          <path d="M713 88 L721 88" marker-end="url(#b6bAr)"/>
+          <path d="M231 138 L231 166" stroke-dasharray="5 5" marker-end="url(#b6bAr)"/>
+          <rect x="169" y="170" width="681" height="72" rx="8" transform="rotate(-0.2 509 206)" fill="#FFF6DE"/>
+          <rect x="30" y="258" width="820" height="38" rx="6" transform="rotate(0.2 440 277)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="b6bV" x="42" y="64">1</text>
+        <text class="b6bL" x="60" y="64">Stop</text>
+        <text class="b6bS" x="42" y="96">compose stop</text>
+        <text class="b6bS" x="42" y="114">the app goes quiet</text>
+
+        <text class="b6bV" x="181" y="64">2</text>
+        <text class="b6bL" x="199" y="64">Move aside</text>
+        <text class="b6bS" x="181" y="96">mv photos</text>
+        <text class="b6bS" x="181" y="114">to photos.old</text>
+
+        <text class="b6bV" x="320" y="64">3</text>
+        <text class="b6bL" x="338" y="64">Restore</text>
+        <text class="b6bS" x="320" y="96">folder + dump</text>
+        <text class="b6bS" x="320" y="114">from the USB</text>
+
+        <text class="b6bV" x="459" y="64">4</text>
+        <text class="b6bL" x="477" y="64">Load dump</text>
+        <text class="b6bS" x="459" y="96">database up first</text>
+        <text class="b6bS" x="459" y="114">psql &lt; dump</text>
+
+        <text class="b6bV" x="598" y="64">5</text>
+        <text class="b6bL" x="616" y="64">Start</text>
+        <text class="b6bS" x="598" y="96">compose up -d</text>
+        <text class="b6bS" x="598" y="114">all containers</text>
+
+        <text class="b6bW" x="737" y="64">6 · Check</text>
+        <text class="b6bW" x="737" y="96">yesterday's</text>
+        <text class="b6bW" x="737" y="114">photos there?</text>
+
+        <text class="b6bB" x="185" y="196">SAFETY NET: /srv/apps/photos.old STAYS UNTOUCHED</text>
+        <text class="b6bS" x="185" y="218">If step 6 fails: stop, move the restored folder aside, move .old back, start.</text>
+        <text class="b6bS" x="185" y="234">You are exactly where you began, and nothing was lost by trying.</text>
+
+        <text class="b6bL" x="44" y="282">After a day of normal use:</text>
+        <text class="b6bS" x="250" y="282">sudo rm -rf /srv/apps/photos.old, and only then</text>
+
+        <text class="b6bN" x="30" y="318">Never delete the live folder before the restored one has proven itself.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - six steps, and the moved-aside copy under steps 2 to 6 means a failed restore costs you minutes, not the photo library</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Stop, move aside, restore<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>docker compose stop</code> in the app's folder halts its containers without deleting them, so nothing writes while you work. Then <code>mv /srv/apps/photos /srv/apps/photos.old</code>: a rename on the same disk, instant, and fully reversible. With the path now empty, restoring straight to its real place is safe, because there is nothing there to overwrite: <code>restic restore latest --target / --include /srv/apps/photos</code>, after a <code>--dry-run -vv</code> that should show only new files.</p>
+        <p>Restore from the USB repository when the disk is healthy: it is in the house and much faster than pulling the same data down from the bucket. The bucket is for the day the USB disk is gone too.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Load the dump, then start everything<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Builder session 5 excluded the photo app's live database folder and backed up a dump instead, so the restored folder holds <code>dumps/photos.sql</code> and no database files. Start only the database container first (<code>docker compose up -d DB_SERVICE</code>); it creates an empty database from the settings in the compose file. Wait until its log says it is ready, then feed it the dump with <code>psql</code>. Only after that does <code>docker compose up -d</code> start the app itself, so the app never sees an empty database and decides to set itself up from scratch.</p>
+        <p>The check is not "the containers are running". It is: open the app from a family phone over the private network from builder session 4, and find a photo you know was uploaded yesterday. Use the load command your app's own backup page gives if it differs.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>When to remove the old copy, and when not to<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Keep <code>photos.old</code> for at least a day of normal use. Some breakage only shows when someone opens an album you did not think to check, or when the phones try to sync. While it exists, rolling back is three commands. Once you remove it with <code>rm -rf</code>, the only copies left are the snapshots, which is fine, because you have just proven they restore.</p>
+        <p>Two cases where you keep it longer: if the restore was needed because of something you do not yet understand (an update that corrupted data, a disk throwing errors), the old folder is evidence; and if the SSD is short of space, move it to the USB disk rather than deleting it early.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The empty library.</strong> On Hollow Lane's first service drill, the adult started every container at once after the restore. The photo app found an empty database, ran its first-time setup and showed a welcome screen instead of ten years of family photos. Because <code>photos.old</code> was still there and the dump was still in the restored folder, the fix was calm: stop, start the database alone, load the dump, start the rest. The runbook now says "database first, app second" in bold. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the whole box on a blank drive</span>
+      <h2>The whole box, from nothing but the repository</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The day the SSD dies or the box is stolen, there is no folder to move aside. You start from a blank drive and rebuild: the install from builder session 1, Docker from session 3, the private network from session 4, restic from session 5, then the data and each app in turn. The drill answers one question no amount of planning can: does everything you need to do that live somewhere other than the dead box?</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stopwatch with three laps, each timed by you, with blanks for minutes. Lap 1, one file: dry run, scratch folder, copy back. Lap 2, one service: stop, move aside, restore, load, start. Lap 3, the whole box on a blank drive: from a blank drive to every app answering. Below, what you must bring from outside the box: the restic password, the bucket keys, the runbook and an install USB stick. No times are given: Hollow Lane's first whole-box drill took far longer than expected; record your own.">
+        <defs>
+          <filter id="b6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="89" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b6cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b6cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b6cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b6cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b6cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b6cA" x="300" y="30">THREE LAPS, TIMED BY YOU</text>
+
+        <g filter="url(#b6cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="135" y="40" width="30" height="18" rx="4" transform="rotate(-0.8 150 49)" fill="#FFFFFF"/>
+          <path d="M150 58 L150 68"/>
+          <circle cx="150" cy="165" r="95" fill="#FFFFFF"/>
+          <path d="M150 76 L150 88"/>
+          <path d="M239 165 L227 165"/>
+          <path d="M150 254 L150 242"/>
+          <path d="M61 165 L73 165"/>
+          <path d="M150 165 L150 100"/>
+          <path d="M150 165 L198 186"/>
+          <circle cx="150" cy="165" r="8" fill="#00731D" stroke="#004D13"/>
+          <rect x="300" y="44" width="550" height="56" rx="8" transform="rotate(-0.3 575 72)" fill="#FFFFFF"/>
+          <rect x="300" y="114" width="550" height="56" rx="8" transform="rotate(0.3 575 142)" fill="#FFFFFF"/>
+          <rect x="300" y="184" width="550" height="56" rx="8" transform="rotate(-0.3 575 212)" fill="#EEF7F0"/>
+          <path d="M650 84 L770 84"/>
+          <path d="M650 154 L770 154"/>
+          <path d="M650 224 L770 224"/>
+          <rect x="30" y="256" width="820" height="38" rx="6" transform="rotate(0.2 440 275)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b6cA" x="150" y="226" text-anchor="middle">YOUR TIMES</text>
+
+        <text class="b6cL" x="316" y="68">Lap 1 · one file</text>
+        <text class="b6cS" x="316" y="88">dry run, scratch folder, copy back</text>
+        <text class="b6cA" x="780" y="84">min</text>
+
+        <text class="b6cL" x="316" y="138">Lap 2 · one service</text>
+        <text class="b6cS" x="316" y="158">stop, move aside, restore, load, start</text>
+        <text class="b6cA" x="780" y="154">min</text>
+
+        <text class="b6cL" x="316" y="208">Lap 3 · whole box on a blank drive</text>
+        <text class="b6cS" x="316" y="228">blank drive to every app answering</text>
+        <text class="b6cA" x="780" y="224">min</text>
+
+        <text class="b6cB" x="46" y="280">BRING FROM OUTSIDE THE BOX: restic password · bucket keys · the runbook · an install USB stick</text>
+
+        <text class="b6cN" x="30" y="316">No times are printed here: Hollow Lane's first whole-box lap ran far past its guess. Record your own.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three laps, three blanks; the third lap only starts if everything in the amber line survived the box</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What you need that is not on the box<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Assume the old box is gone, not just switched off. To rebuild you need: the restic repository password, from the password manager or the sealed envelope that leader session 6, <a href="a6-the-handover-runbook.html">"The handover runbook"</a>, asks you to store with someone you trust; the bucket's access keys, or your login to the storage provider so you can issue new ones; the runbook itself, printed or in the password manager's notes; and an install image on a USB stick. If any of those lived only on the dead box, the backups are encrypted noise. The restic documentation does not soften it: "Losing your password means that your data is irrecoverably lost."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The rebuild order<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Rebuild in the same order the box was built. Fresh install and the lock-down from <a href="b1-first-login-locked-down.html">builder session 1</a>: one admin user, SSH keys only, the firewall. Docker Engine from Docker's own repository, as in <a href="b3-containers-on-one-box.html">builder session 3</a>. The private network from <a href="b4-private-access.html">builder session 4</a>; the new install joins as a new device, so remove the dead one in the admin console and rename the new one to the old name so the family's bookmarks still work. restic and the two root-only secret files from <a href="b5-backups-that-run-themselves.html">builder session 5</a>, typed in again by hand.</p>
+        <p>Then the data. On a blank drive <code>/srv/apps</code> does not exist, so restoring it to its real place overwrites nothing. <code>/etc</code> is different: the new install has its own, with its own disk IDs, host keys and machine identity. Restore <code>/etc</code> into a scratch folder and copy across only the pieces you need, such as the backup units, never the whole folder. Finally bring each app up one at a time, database first where there is one, and check each from a phone before moving to the next.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the whole-box drill usually finds<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The drill exists to find the gaps between what you backed up and what the box actually needed. Common ones: a script that lived outside the backup set (session 5's <code>/usr/local/sbin/homebox-backup.sh</code> and <code>/root/restic-excludes.txt</code> are not under <code>/srv/apps</code> or <code>/etc</code>); a USB disk mounted by a UUID the new install does not know; an app pinned to a version whose image has since moved; a step that existed only in your memory. Each gap becomes a line in the runbook or a path added to the backup set, and the next drill is shorter.</p>
+        <p>The time matters as much as the success. Leader session 3 called the longest acceptable outage the recovery time objective; NIST describes it as how long a system can be in recovery before the damage starts to matter (NIST SP 800-34 Rev. 1, via the NIST CSRC glossary; reported, partial read). Your lap 3 is the first measured number to hold against it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The long first lap.</strong> Hollow Lane's first whole-box drill, on an old laptop with a blank drive, took far longer than the adult had guessed. Most of the time was not restic: it was finding the bucket keys (they had only ever been in the root-only file on the old box), rewriting the backup script from memory because it was outside the backup set, and waiting on the photo library's download from the bucket because the USB disk was deliberately left out of the drill. All three are now runbook lines, and the keys are in the password manager. No number is given here on purpose; the family's was theirs, and yours will be yours. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Three timed drills and a drill log</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: drills 1 and 2 run on the box from sessions 1 to 5; drill 3 runs on a spare drive or an old laptop, never on the box itself. Practice path: run drills 1 and 2 on the session 5 virtual machine, and drill 3 on a second, blank virtual machine that reaches the bucket (or has the first VM's second virtual disk attached after you shut the first one down). Every capital-letter word is a placeholder for your own value. Your output will differ in names, sizes and times, and the times are the point: write them down as you go. New to the shell? <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">learn-command-line</a> covers everything used here; Compose itself lives in <a href="https://phoebefu6.github.io/learn-docker-containers-with-phoebe/">learn-docker-containers</a>.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A drill log template with five columns: date, drill, time taken, what went wrong, and fix in the runbook. Three rows are labelled one file, one service and whole box; every other cell is blank for the learner's own entries. Your output will differ: the cells stay empty until you run the drills. The time column feeds the restore-time inputs on the bench in builder session 7.">
+        <defs>
+          <filter id="b6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="97" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b6dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b6dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b6dA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b6dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b6dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b6dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="40" rx="6" transform="rotate(0.2 440 78)" fill="#FFFFFF"/>
+          <rect x="30" y="104" width="820" height="40" rx="6" transform="rotate(-0.2 440 124)" fill="#FFFFFF"/>
+          <rect x="30" y="150" width="820" height="40" rx="6" transform="rotate(0.2 440 170)" fill="#FFFFFF"/>
+          <path d="M140 24 L140 188"/>
+          <path d="M280 24 L280 188"/>
+          <path d="M400 24 L400 188"/>
+          <path d="M630 24 L630 188"/>
+        </g>
+
+        <text class="b6dH" x="44" y="41">date</text>
+        <text class="b6dH" x="154" y="41">drill</text>
+        <text class="b6dH" x="294" y="41">time taken</text>
+        <text class="b6dH" x="414" y="41">what went wrong</text>
+        <text class="b6dH" x="644" y="41">fix in the runbook</text>
+
+        <text class="b6dL" x="154" y="83">1 · one file</text>
+        <text class="b6dA" x="388" y="83" text-anchor="end">min</text>
+        <text class="b6dL" x="154" y="129">2 · one service</text>
+        <text class="b6dA" x="388" y="129" text-anchor="end">min</text>
+        <text class="b6dL" x="154" y="175">3 · whole box</text>
+        <text class="b6dA" x="388" y="175" text-anchor="end">min</text>
+
+        <text class="b6dB" x="30" y="214">Your output will differ: these cells stay empty until you run the drills.</text>
+        <text class="b6dN" x="30" y="242">The time column feeds the restore-time inputs on the bench in builder session 7.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the log is the artifact; a drill with an empty "what went wrong" column was probably not timed honestly</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Prepare a loss to recover.</strong> Yesterday, before the nightly run, create a note titled "drill" in the notes app. Today, delete it in the app. Open a root shell with the password file loaded, as in session 5, and note the clock.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo -i
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+date                                         # write this down: lap 1 starts</div>
+      </div>
+      <div class="step">
+        <p><strong>Drill 1: one file.</strong> Find the snapshot from before the delete, list the notes folder, dry-run the restore, restore into the scratch folder, compare, and copy back only the file you need.</p>
+        <div class="prompt-box good"><span class="label">★ Drill 1, as root</span>R=/mnt/usb-backup/restic
+restic -r "$R" snapshots
+restic -r "$R" ls latest /srv/apps/notes
+restic -r "$R" restore latest --target /tmp/restore-test --include /srv/apps/notes/data/FILE --dry-run -vv
+restic -r "$R" restore latest --target /tmp/restore-test --include /srv/apps/notes/data/FILE
+ls -l /tmp/restore-test/srv/apps/notes/data/
+cp -a /tmp/restore-test/srv/apps/notes/data/FILE /srv/apps/notes/data/FILE
+date                                         # lap 1 ends: write the minutes in the log</div>
+        <p>If your notes app keeps notes in a database rather than files, the drill still works on any single file in its folder, such as its compose file. Then check in the app that the "drill" note is back.</p>
+      </div>
+      <div class="step">
+        <p><strong>Drill 2: one service.</strong> The photo library, because it is the one with a database dump. Note the clock, then follow the six steps. Wait for the database container's log to say it is ready before loading the dump.</p>
+        <div class="prompt-box good"><span class="label">★ Drill 2, as root</span>date                                         # lap 2 starts
+cd /srv/apps/photos &amp;&amp; docker compose stop
+cd /srv/apps &amp;&amp; mv photos photos.old
+restic -r "$R" restore latest --target / --include /srv/apps/photos --dry-run -vv
+restic -r "$R" restore latest --target / --include /srv/apps/photos
+cd /srv/apps/photos
+docker compose up -d DB_SERVICE
+docker compose logs DB_SERVICE              # wait for "ready"
+docker compose exec -T DB_SERVICE psql -U DB_USER DB_NAME &lt; /srv/apps/photos/dumps/photos.sql
+docker compose up -d
+docker compose ps
+date                                         # lap 2 ends, after the phone check below</div>
+        <p>Check from a phone over the private network: find yesterday's upload. Leave <code>/srv/apps/photos.old</code> in place for a day, then remove it with <code>sudo rm -rf /srv/apps/photos.old</code>.</p>
+      </div>
+      <div class="step">
+        <p><strong>Drill 3: the whole box.</strong> On the blank drive or blank VM, note the clock, then do the install and lock-down from builder session 1 and Docker Engine as in builder session 3. Use only what you keep outside the box: type the password from the password manager or the envelope, and the bucket keys from the password manager or freshly issued by your provider.</p>
+        <div class="prompt-box good"><span class="label">★ Drill 3, on the new install</span>sudo apt install -y restic
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+sudo install -m 600 -o root -g root /dev/null /root/.restic-pass
+sudo nano /root/.restic-pass                # typed by you, never pasted from a chat
+sudo install -m 600 -o root -g root /dev/null /root/.restic-s3.env
+sudo nano /root/.restic-s3.env              # the two key lines
+sudo -i
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+set -a; . /root/.restic-s3.env; set +a
+B=s3:https://S3_ENDPOINT/BUCKET_NAME
+restic -r "$B" snapshots
+restic -r "$B" restore latest --target / --include /srv/apps
+restic -r "$B" restore latest --target /tmp/restore-etc --include /etc
+cp /tmp/restore-etc/etc/systemd/system/homebox-backup.* /etc/systemd/system/</div>
+        <p>Then, for each app in turn: database first and dump loaded where there is one, <code>docker compose up -d</code>, check from a phone. Rewrite the backup script from the runbook, re-enable the timer, run one backup by hand, and stop the clock when the last app answers.</p>
+      </div>
+      <div class="step">
+        <p><strong>Fill in the log, then ask for a second read without secrets.</strong> Three times, what went wrong in each, and the runbook fix for each. An AI can help turn your rough notes into runbook steps; give it the notes, never the password, the keys or the contents of the two root-only files.</p>
+        <div class="prompt-box good"><span class="label">★ A prompt to any AI assistant</span>Here are my rough notes from three restore drills on a home server (one file,
+one service with a database dump, the whole box on a blank drive), with the time
+each took and what went wrong. Turn them into numbered runbook steps a relative
+could follow, and list anything I needed that is not stored outside the box.
+Do not ask me for passwords or keys; the runbook only says where they live.
+[paste your drill log and notes]</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>Restore: straight into the live folder, no --dry-run
+Service: rm -rf the broken folder before the restore has worked
+Whole box: drilled on the real box, or never drilled at all
+Times: "about an hour, probably", never written down</div>
+
+    <div class="callout tip">
+      <p><strong>A failed drill is a good night.</strong> Every gap drill 3 finds tonight is a gap you would otherwise have found on the day the SSD died, with the family waiting. Write it down, fix the runbook, and drill again in a few months; builder session 8 puts the yearly rebuild on the calendar.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 7</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Finish the drill log.</strong> Three dates, three times, and at least one "what went wrong" entry per drill, even if it was only "had to look up the command".</li>
+      <li><strong>Close the gaps drill 3 found.</strong> Add any missing path to the backup set (the backup script and the excludes file are the usual ones), and put the bucket keys in the password manager if they were only on the box.</li>
+      <li><strong>Remove the moved-aside folder</strong> once the photo library has had a day of normal use, and note in the log that you did.</li>
+      <li><strong>Bring your three times to session 7.</strong> The restore-odds bench asks how long a restore takes after a dead drive; yours is now a measured number, not a guess.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Why restore a lost note into a scratch folder instead of straight back into the live folder?</p>
+      <button class="qopt" type="button">A · restic cannot write into folders that a container is using</button>
+      <button class="qopt" type="button">B · Restore overwrites existing files by default, so a restore into the live folder can undo good changes made since the snapshot</button>
+      <button class="qopt" type="button">C · A scratch folder restore is encrypted, a live one is not</button>
+      <button class="qopt" type="button">D · The scratch folder is faster because it skips deduplication</button>
+      <p class="qwhy">Restore into a folder nobody uses, compare, and copy back only the file you checked. Before any restore that could touch live data, <code>--dry-run -vv</code> shows what it would change.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · The box is gone. Which of these must you already have somewhere other than the box to rebuild it?</p>
+      <button class="qopt" type="button">A · The Docker images for each app</button>
+      <button class="qopt" type="button">B · The old box's /etc folder</button>
+      <button class="qopt" type="button">C · Nothing: the bucket holds everything restic needs</button>
+      <button class="qopt" type="button">D · The restic password and a way to reach the bucket (its keys or your provider login), plus the runbook</button>
+      <p class="qwhy">The repository is encrypted; without the password it is noise, and restic has no reset. Images come back with a pull, and /etc is inside the snapshots. The password lives in the password manager and the sealed envelope from leader session 6.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Why write the three drill times down?</p>
+      <button class="qopt" type="button">A · They are measured restore times: they replace guesses in the runbook and feed the restore-time thinking on the bench in builder session 7</button>
+      <button class="qopt" type="button">B · restic needs them to schedule the next backup</button>
+      <button class="qopt" type="button">C · A shorter time proves the backup is not quietly broken</button>
+      <button class="qopt" type="button">D · They are needed to prune old snapshots</button>
+      <p class="qwhy">An untested backup is a hope, as leader session 3 put it; an untimed restore is a guess. The times tell you whether you can live with the outage, and the drill that produced them is what keeps the backups honest.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">restic snapshots, ls, restore with --target, --include and --dry-run, mount; restore overwrites by default; the lost-password warning</span><span class="note">restic documentation (stable), read 2026-12-14; restic v0.20.0</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Tailscale install and tailscale up on the rebuilt box</span><span class="note">Tailscale knowledge base and pricing page, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">docker compose up -d to bring each service back</span><span class="note">Docker documentation, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Recovery time as the yardstick for the whole-box lap</span><span class="note">NIST SP 800-34 Rev. 1, via the NIST CSRC glossary (reported, partial read)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Move aside, never delete; database before app; scratch folder for /etc</span><span class="note">Widely held practitioner practice; follow your app's own backup page for the load command</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane's drills, the long first whole-box lap, and every path and name used here</span><span class="note">Constructed for teaching; no times are given, record your own</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Find it</b><span>restic snapshots, then restic ls latest /srv/apps/notes to get the exact path.</span></div>
+      <div class="cheat-item"><b>Scratch first</b><span>restore latest --target /tmp/restore-test --include PATH; compare; cp -a only what you need.</span></div>
+      <div class="cheat-item"><b>Dry run</b><span>Restore overwrites by default: --dry-run -vv before any restore that could touch live data.</span></div>
+      <div class="cheat-item"><b>One service</b><span>Stop, move aside, restore, database and dump first, up -d, check from a phone. Delete .old after a day.</span></div>
+      <div class="cheat-item"><b>Off the box</b><span>restic password, bucket keys, runbook, install stick. If any lived only on the box, fix that tonight.</span></div>
+      <div class="cheat-item"><b>Three times</b><span>One file, one service, whole box, written in the drill log with what went wrong.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You now hold three measured restore times. Builder session 7 puts them to work on the restore-odds bench: how much a mirror, versioning, an offsite copy and regular testing each change the chance of losing a year of photos, and how your own setup scores.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 6 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b5-backups-that-run-themselves.html">← Prev: Backups that run themselves</a> &nbsp;·&nbsp; <a href="b7-the-restore-odds-bench.html">Next: The restore-odds bench →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

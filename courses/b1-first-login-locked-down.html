@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 1 of 8. A headless Debian-family box you reach only with an SSH key: one admin user, password and root logins refused, automatic security updates, and a default-deny firewall with one door from your own network. Practice path: a local virtual machine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="First login, locked down - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 1 of 8. Headless install, SSH keys only, automatic security updates, default deny. Lock the box on night one, without locking yourself out.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b1-first-login-locked-down.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First login, locked down - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 1 of 8. Lock the box on night one, without locking yourself out.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 1 · First login, locked down - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 1 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 1 of 8</div>
+    <h1>First login, <span class="accent">locked down</span></h1>
+    <p class="sub">A box that holds your family's photos should be locked before it holds anything at all. Tonight you install a Debian-family system with no desktop, log in from your laptop with a key, and close every other way in: no passwords over SSH, no root login, security updates that install themselves, and a firewall that drops everything except one door from your own network. No box yet? A local virtual machine on your laptop runs every command on this page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Start here</span>
+      <span class="chip audience">Builders, comfortable in a terminal</span>
+      <span class="chip audience">Mac, Linux or Windows laptop</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Install, lock, deny</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the locked box</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The leader track asked whether to run a box at all and what it must survive. The builder track makes one box, in eight evenings, that stays up, stays private and comes back after a bad day. Tonight is the lock. Session 2 keeps services running, 3 puts the apps in containers, 4 gives the family private access from anywhere, 5 makes backups run themselves, 6 rehearses a restore against the clock, 7 measures your odds of getting data back, and 8 sets the whole thing to run with very little attention.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A headless box (a mini PC, a Raspberry Pi or any small Linux box, or a local virtual machine) that you reach with <code>ssh</code> and a key, that refuses passwords and root, that installs its own security updates, and whose firewall lets in exactly one thing: SSH from your home network. Plus a five-line check you can rerun any evening to prove all of it is still true.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers a headless install and the first ssh</span>
+      <h2>Install with no screen, arrive with a key</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A server you never look at does not need a desktop. It needs three things written at install time: a user, a name on the network, and the public half of your SSH key. After that, every change happens from your laptop, and the private half of the key never leaves it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The laptop holds two keys. The private key stays on the laptop and is never copied or pasted. The public key is copied to the box once, into the file authorized_keys. At each login the box's SSH server sends a challenge, the laptop answers with a proof signed by the private key, and the box checks it against the stored public key before opening a shell. The private key never crosses the gap between laptop and box.">
+        <defs>
+          <filter id="b1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b1aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b1aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b1aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b1aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b1aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b1aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="280" height="180" rx="10" transform="rotate(-0.4 170 130)" fill="#EEF7F0"/>
+          <rect x="50" y="78" width="240" height="50" rx="6" transform="rotate(0.4 170 103)" fill="#FFF6DE"/>
+          <rect x="50" y="150" width="240" height="50" rx="6" transform="rotate(-0.3 170 175)" fill="#FFFFFF"/>
+          <rect x="570" y="40" width="280" height="180" rx="10" transform="rotate(0.4 710 130)" fill="#EEF7F0"/>
+          <rect x="590" y="78" width="240" height="50" rx="6" transform="rotate(-0.3 710 103)" fill="#FFFFFF"/>
+          <rect x="590" y="150" width="240" height="50" rx="6" transform="rotate(0.3 710 175)" fill="#00731D" stroke="#004D13"/>
+          <path d="M294 98 L584 98" marker-end="url(#b1aAr)"/>
+          <path d="M584 114 L294 114" marker-end="url(#b1aAr)"/>
+          <path d="M294 175 L584 175" marker-end="url(#b1aAr)"/>
+        </g>
+
+        <text class="b1aA" x="44" y="62">YOUR LAPTOP</text>
+        <text class="b1aB" x="64" y="99">private key (id_ed25519)</text>
+        <text class="b1aS" x="64" y="117">never copied, never pasted</text>
+        <text class="b1aL" x="64" y="171">public key (id_ed25519.pub)</text>
+        <text class="b1aS" x="64" y="189">safe to share: it can only check</text>
+
+        <text class="b1aA" x="584" y="62">THE BOX (mini PC or a VM)</text>
+        <text class="b1aL" x="604" y="99">sshd, port 22</text>
+        <text class="b1aS" x="604" y="117">asks for proof at every login</text>
+        <text class="b1aW" x="604" y="171">~/.ssh/authorized_keys</text>
+        <text class="b1aW" x="604" y="189">holds your public key</text>
+
+        <text class="b1aS" x="330" y="90">2 · each login: a signed proof</text>
+        <text class="b1aS" x="330" y="134">checked against the stored key</text>
+        <text class="b1aA" x="330" y="166">1 · ssh-copy-id, once</text>
+        <text class="b1aS" x="330" y="194">the public half only</text>
+
+        <text class="b1aB" x="30" y="252">The private key never crosses this gap: not by email, not by chat, not into a prompt.</text>
+        <text class="b1aN" x="30" y="274">Practice path: the box can be a virtual machine on the same laptop; the arrows do not change.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - only the public half travels, once; the private half proves who you are without ever leaving the laptop</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three ways in, one result<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Any Debian-family system works: Debian, Ubuntu Server or Raspberry Pi OS Lite. What matters is what the installer leaves behind.</p>
+        <table class="clean">
+          <tr><th>Path</th><th>Where you set the user and key</th><th>Watch for</th></tr>
+          <tr><td>Raspberry Pi OS Lite</td><td>The imager's customisation screen: hostname, username, SSH on, your public key</td><td>Pick the Lite image; it has no desktop</td></tr>
+          <tr><td>Debian netinst</td><td>The installer asks for a user; at the software step untick every desktop, tick "SSH server"</td><td>The key arrives after install, with <code>ssh-copy-id</code></td></tr>
+          <tr><td>Ubuntu Server</td><td>The installer offers to install the OpenSSH server and can import a public key</td><td>Read every screen; defaults change between releases</td></tr>
+        </table>
+        <p>The result you want is the same on all three: no desktop, an SSH server running, one user you know, and a box that answers on your network. Read your installer's own documentation at the source on the day; screens move between releases.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Finding the box on your network<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Try the name first: <code>ssh YOUR_USER@homebox.local</code>. The <code>.local</code> name works when the box announces itself on the network (Raspberry Pi OS does this out of the box; on Debian you may need the <code>avahi-daemon</code> package). If the name does not answer, look the address up in your router's list of connected devices, or type <code>ip -4 addr</code> on the virtual machine's own console window. Then ask your router to always give the box the same address, so tomorrow's firewall rule and next week's notes still point at it.</p>
+        <p>On the practice path, set the virtual machine's network adapter to <strong>bridged</strong>, so it gets an address on your home network like a real box would. The default shared mode hides it behind the laptop and makes the firewall rule in Part 3 misleading.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a key and not a long password<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A password is a secret you send to the box on every login, so anything that can watch or guess can try it. With a key, the box only holds the public half, which can check a proof but cannot make one. Nothing typeable crosses the network, and there is nothing on the box worth stealing for logging in elsewhere. Make the key with <code>ssh-keygen -t ed25519</code> and give it a passphrase; your laptop's agent remembers it for the session. Shell basics behind these commands live in <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">Learn Command Line with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A rehearsal on the family laptop.</strong> At Hollow Lane, the adult who runs the mini PC under the TV first built the whole locked box as a virtual machine on the family laptop, over two evenings, before touching the real one. The mini PC already held the photo library, so the rehearsal was where mistakes were allowed. Every command on this page was typed twice: once into the VM, once into the box. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the lock: one admin, keys only, automatic updates</span>
+      <h2>Lock the door while you are still inside</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Three settings close the two most common ways into a home box: one admin user with sudo, an SSH server that accepts keys only and never root, and security updates that install themselves. The danger is not the settings. It is changing SSH through your only SSH session, so every change follows one loop.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The safe-change loop in five steps. One: edit a drop-in file under /etc/ssh/sshd_config.d. Two: check the syntax with sudo sshd -t. Three: reload the SSH service. Four: test with a login from a new terminal. Five: close the old session only after step four passes. If step four fails, fix it from terminal 1, which has been logged in since before the change and stays open throughout. Below, in red, the wrong way: change, restart, close the only session, then try to log in; if the key was not in place, every new login is refused and the fix needs a screen or the virtual machine's console.">
+        <defs>
+          <filter id="b1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b1bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b1bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b1bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b1bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b1bR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+        </style>
+
+        <g filter="url(#b1bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="30" width="150" height="80" rx="8" transform="rotate(-0.6 95 70)" fill="#FFFFFF"/>
+          <rect x="195" y="30" width="150" height="80" rx="8" transform="rotate(0.5 270 70)" fill="#FFFFFF"/>
+          <rect x="370" y="30" width="150" height="80" rx="8" transform="rotate(-0.4 445 70)" fill="#FFFFFF"/>
+          <rect x="545" y="30" width="150" height="80" rx="8" transform="rotate(0.5 620 70)" fill="#FFF6DE"/>
+          <rect x="720" y="30" width="150" height="80" rx="8" transform="rotate(-0.5 795 70)" fill="#EEF7F0"/>
+          <path d="M172 70 L191 70" marker-end="url(#b1bAr)"/>
+          <path d="M347 70 L366 70" marker-end="url(#b1bAr)"/>
+          <path d="M522 70 L541 70" marker-end="url(#b1bAr)"/>
+          <path d="M697 70 L716 70" marker-end="url(#b1bAr)"/>
+          <path d="M620 114 L620 140 L95 140 L95 118" marker-end="url(#b1bAr)"/>
+          <rect x="20" y="158" width="850" height="36" rx="6" transform="rotate(-0.2 445 176)" fill="#00731D" stroke="#004D13"/>
+          <rect x="20" y="218" width="850" height="88" rx="8" transform="rotate(0.2 445 262)" fill="#FEF2F2" stroke="#991B1B"/>
+        </g>
+
+        <text class="b1bV" x="32" y="54">1</text>
+        <text class="b1bL" x="32" y="76">Edit</text>
+        <text class="b1bS" x="32" y="94">a drop-in file</text>
+        <text class="b1bV" x="207" y="54">2</text>
+        <text class="b1bL" x="207" y="76">Check syntax</text>
+        <text class="b1bS" x="207" y="94">sudo sshd -t</text>
+        <text class="b1bV" x="382" y="54">3</text>
+        <text class="b1bL" x="382" y="76">Reload</text>
+        <text class="b1bS" x="382" y="94">reload ssh</text>
+        <text class="b1bV" x="557" y="54">4</text>
+        <text class="b1bL" x="557" y="76">Test</text>
+        <text class="b1bS" x="557" y="94">NEW terminal, log in</text>
+        <text class="b1bV" x="732" y="54">5</text>
+        <text class="b1bL" x="732" y="76">Close the old</text>
+        <text class="b1bS" x="732" y="94">only after 4 passes</text>
+
+        <text class="b1bB" x="130" y="131">step 4 fails? fix it from terminal 1, which is still logged in</text>
+        <text class="b1bW" x="36" y="181">Terminal 1: logged in before the change, stays open until step 5</text>
+
+        <text class="b1bR" x="36" y="242">THE WRONG WAY</text>
+        <text class="b1bL" x="36" y="264">change, restart, close the only session, then try a new login</text>
+        <text class="b1bS" x="36" y="286">if the key was not in place, every new login is refused: the fix now needs a screen or the VM console</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the open terminal is the rope; you only let go of it after a fresh login has proved the new door works</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Keys only, no root, in a drop-in file<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Debian-family systems read extra SSH settings from files in <code>/etc/ssh/sshd_config.d/</code>. Put your two lines in a file of your own there instead of editing the main file, so a package update never overwrites them and you can see at a glance what you changed:</p>
+        <ul>
+          <li><code>PasswordAuthentication no</code>: the server stops accepting passwords over SSH. Guessing attacks have nothing to guess, and a leaked or reused password cannot open a shell.</li>
+          <li><code>PermitRootLogin no</code>: nobody logs in as root directly. You log in as your admin user and use <code>sudo</code>, so every privileged action starts from a named person.</li>
+        </ul>
+        <p>One detail from the OpenSSH manual (read it at the source: <code>man sshd_config</code>): for each setting, the first value read wins. Some installers drop their own file in the same folder, so name yours with a low number, such as <code>10-lockdown.conf</code>, and confirm the result with <code>sudo sshd -T</code>, which prints the settings the server will actually use.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>One admin user, and why not more<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The family uses the services; nobody but the operator needs a shell. So the box gets one admin account in the <code>sudo</code> group with your key, and nothing else. Fewer accounts means fewer keys to track and fewer places a forgotten password could hide. If a second adult should be able to rescue the box, give them their own account and their own key, never a shared one, and write it into the runbook from leader session 6.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Updates that install themselves<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A box nobody looks at is a box nobody updates. The Debian package <code>unattended-upgrades</code> installs security updates on a schedule, and <code>sudo dpkg-reconfigure unattended-upgrades</code> turns it on with one yes. Two honest caveats: some updates (a new kernel) only take effect after a reboot, and an update can, rarely, change behaviour. Builder session 8 sets an update window and a reboot habit; tonight the goal is simply that security fixes arrive without you.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The update switch is one command.</strong> The Debian wiki's page on unattended upgrades documents the whole setup as installing the <code>unattended-upgrades</code> package and running <code>dpkg-reconfigure</code> on it; the defaults then apply security updates automatically. No config file to write by hand on night one. Source: Debian wiki, UnattendedUpgrades.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The near miss.</strong> In the Hollow Lane rehearsal, the drop-in went in before the key had been copied for the new admin user. The second terminal refused the login; the first was still open, so the fix took one minute: copy the key, test again, then close. On the mini PC under the TV, with no keyboard attached, the same slip would have meant carrying it to a monitor. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers default deny with ufw</span>
+      <h2>One door, and it faces the house</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A firewall with default deny drops every incoming connection that no rule allows. You then add doors one at a time, on purpose. Tonight there is exactly one: SSH, and only from your own home network.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The box behind ufw with default deny incoming. One door on its left side: port 22 over TCP, allowed only from the home network, used by the laptop. A device on the home network trying port 8080 is dropped because no rule allows it. Traffic from the internet is dropped: there is no rule for it, and the router forwards no port. Outgoing traffic is allowed, so updates still arrive. Photos, notes and media arrive in later sessions behind the same closed wall.">
+        <defs>
+          <filter id="b1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b1cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b1cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b1cR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+          .b1cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b1cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="300" y="40" width="280" height="180" rx="10" transform="rotate(-0.4 440 130)" fill="#EEF7F0"/>
+          <rect x="274" y="108" width="24" height="44" rx="3" transform="rotate(0.5 286 130)" fill="#00731D" stroke="#004D13"/>
+          <rect x="30" y="100" width="200" height="56" rx="6" transform="rotate(0.5 130 128)" fill="#FFFFFF"/>
+          <path d="M234 130 L284 130" stroke="#00731D" stroke-width="3" marker-end="url(#b1cAr)"/>
+          <rect x="30" y="176" width="200" height="50" rx="6" transform="rotate(-0.5 130 201)" fill="#FFFFFF"/>
+          <path d="M234 200 L294 200" stroke="#991B1B" marker-end="url(#b1cAr)"/>
+          <rect x="650" y="40" width="200" height="66" rx="6" transform="rotate(0.5 750 73)" fill="#FEF2F2" stroke="#991B1B"/>
+          <path d="M660 120 L590 140" stroke="#991B1B" marker-end="url(#b1cAr)"/>
+        </g>
+
+        <text class="b1cA" x="314" y="62">THE BOX · ufw, default deny incoming</text>
+        <text class="b1cL" x="330" y="96">nothing in without a rule</text>
+        <text class="b1cS" x="330" y="128">one rule: allow 22/tcp from the LAN</text>
+        <text class="b1cS" x="330" y="150">outgoing allowed, so updates arrive</text>
+        <text class="b1cS" x="330" y="186">photos, notes, media arrive later,</text>
+        <text class="b1cS" x="330" y="202">each behind the same closed wall</text>
+
+        <text class="b1cA" x="240" y="120">one door</text>
+        <text class="b1cL" x="44" y="124">laptop on the LAN</text>
+        <text class="b1cS" x="44" y="142">192.168.x.x to port 22</text>
+        <text class="b1cL" x="44" y="198">a LAN device, port 8080</text>
+        <text class="b1cS" x="44" y="216">no rule for it: dropped</text>
+
+        <text class="b1cR" x="664" y="64">the internet</text>
+        <text class="b1cS" x="664" y="82">no rule, and no port open</text>
+        <text class="b1cS" x="664" y="98">on the router: dropped</text>
+
+        <text class="b1cN" x="30" y="254">Default deny: anything without a rule is dropped. You add doors one at a time, on purpose.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the firewall is the inner wall and the closed router is the outer one; tonight both say no to everything but SSH from home</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Allow SSH before you switch it on<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The order is the whole lesson. Set the defaults (deny incoming, allow outgoing), add the SSH rule, check the rule is listed, and only then enable. Enable first and the firewall drops your own session's next packet. <code>ufw</code> warns you when you enable it over SSH; read the warning, do not just type <code>y</code>.</p>
+        <p>The rule names a source range, not "anywhere": <code>from 192.168.0.0/16</code> covers most home networks, but use your own LAN range. Your laptop's address tells you: if it starts with <code>10.</code> or <code>172.</code>, your range is different. Same rope as Part 2: keep terminal 1 open and test a new login after enabling.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why nothing on this box faces the internet<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A service reachable from the internet is reachable by everyone, including automated scanners that never sleep, and it is only as safe as its last missed update. A family box has no reason to accept strangers. When the family needs it from away, builder session 4 puts every device on a private network and keeps every router port closed; leader session 4 makes the same case for whoever decides. Attacker paths in depth: <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">Learn Cyber Security with Phoebe</a>.</p>
+        <p>One seam to note before session 3: the Docker documentation on packet filtering warns that ports published by containers can bypass ufw rules. Read it at the source then; builder session 3 publishes nothing to the outside for that reason.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The port that was open "for the phones".</strong> Before this project, Hollow Lane's photo app was reachable from the internet through a port opened on the router, so the phones could upload away from home. Tonight's firewall is the inner wall; it does not fix the router, and nobody pretended it did. The router port is closed in builder session 4, the evening the phones get a private path instead. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Lock the box, then prove it five ways</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: run these on the mini PC, Raspberry Pi or small Linux box you installed. Practice path: run the same commands in a local virtual machine (Debian or Ubuntu Server, bridged network) or on a spare old laptop. The names below (<code>homebox</code>, <code>keeper</code>) are examples; use your own. Where output is shown, it is the kind you should see, and your output will differ.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks, each with the command to run and what a pass looks like. Key login works: ssh keeper@homebox.local gives a shell prompt and asks for no password. Password login refused: ssh with PubkeyAuthentication=no ends in Permission denied (publickey). Root refused: ssh root@homebox.local ends in Permission denied. Updates enabled: the file 20auto-upgrades contains Unattended-Upgrade 1. Firewall active: sudo ufw status verbose shows Status active and deny incoming.">
+        <defs>
+          <filter id="b1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b1dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b1dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b1dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b1dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b1dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="30" rx="6" transform="rotate(0.2 440 73)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="820" height="30" rx="6" transform="rotate(-0.2 440 109)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="820" height="30" rx="6" transform="rotate(0.2 440 145)" fill="#FFFFFF"/>
+          <rect x="30" y="166" width="820" height="30" rx="6" transform="rotate(-0.2 440 181)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="820" height="30" rx="6" transform="rotate(0.2 440 217)" fill="#FFFFFF"/>
+          <path d="M216 24 L216 230"/>
+          <path d="M586 24 L586 230"/>
+        </g>
+        <text class="b1dH" x="44" y="41">the check</text>
+        <text class="b1dH" x="230" y="41">run this</text>
+        <text class="b1dH" x="600" y="41">a pass looks like</text>
+
+        <text class="b1dL" x="44" y="78">1 key login works</text>
+        <text class="b1dS" x="230" y="78">ssh keeper@homebox.local</text>
+        <text class="b1dS" x="600" y="78">a shell prompt, no password asked</text>
+
+        <text class="b1dL" x="44" y="114">2 password refused</text>
+        <text class="b1dS" x="230" y="114">ssh -o PubkeyAuthentication=no keeper@homebox.local</text>
+        <text class="b1dS" x="600" y="114">Permission denied (publickey)</text>
+
+        <text class="b1dL" x="44" y="150">3 root refused</text>
+        <text class="b1dS" x="230" y="150">ssh root@homebox.local</text>
+        <text class="b1dS" x="600" y="150">Permission denied</text>
+
+        <text class="b1dL" x="44" y="186">4 updates enabled</text>
+        <text class="b1dS" x="230" y="186">cat /etc/apt/apt.conf.d/20auto-upgrades</text>
+        <text class="b1dS" x="600" y="186">Unattended-Upgrade "1"</text>
+
+        <text class="b1dL" x="44" y="222">5 firewall active</text>
+        <text class="b1dS" x="230" y="222">sudo ufw status verbose</text>
+        <text class="b1dS" x="600" y="222">Status: active, deny (incoming)</text>
+
+        <text class="b1dN" x="30" y="254">Your names and addresses will differ; each check has one right kind of answer, and anything else means stop and fix.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five checks, rerunnable any evening; a box that passes all five tonight should still pass them in a year</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Log in with the install user.</strong> No key on your laptop yet? Make one first, with a passphrase. Then connect by name, or by the address you found in Part 1.</p>
+        <div class="prompt-box good"><span class="label">★ On the laptop</span>ssh-keygen -t ed25519 -C "laptop to homebox"   # only if you have no key
+ssh YOUR_INSTALL_USER@homebox.local</div>
+      </div>
+      <div class="step">
+        <p><strong>Create the admin user.</strong> If your installer user is already the one admin you want, skip this step and use that name below. You type the new user's password yourself; it is for <code>sudo</code> on the box, never for SSH.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo adduser keeper
+sudo usermod -aG sudo keeper
+groups keeper        # the list should include sudo</div>
+      </div>
+      <div class="step">
+        <p><strong>Copy your public key to the admin user.</strong> This works while password login is still on, which is why it comes first. If your imager already set the box to keys only, append your <code>.pub</code> file to <code>~/.ssh/authorized_keys</code> for <code>keeper</code> from the session you have.</p>
+        <div class="prompt-box good"><span class="label">★ On the laptop, in a second terminal</span>ssh-copy-id keeper@homebox.local
+ssh keeper@homebox.local          # must log in without asking for the account password</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the drop-in and check it.</strong> Keep terminal 1 open from here to step 6. <code>sshd -t</code> prints nothing when the syntax is fine; <code>sshd -T</code> shows what the server will actually use.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, terminal 1</span>printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/10-lockdown.conf
+sudo sshd -t
+sudo sshd -T | grep -Ei 'passwordauthentication|permitrootlogin'
+#   passwordauthentication no
+#   permitrootlogin no         (your output will differ only if another file wins)
+sudo systemctl reload ssh</div>
+      </div>
+      <div class="step">
+        <p><strong>Test in a new terminal before closing anything.</strong> Open a fresh terminal on the laptop and run checks 1, 2 and 3 from the figure. Only when all three pass do you close the old session.</p>
+        <div class="prompt-box good"><span class="label">★ On the laptop, a NEW terminal</span>ssh keeper@homebox.local                                  # check 1: logs in
+ssh -o PubkeyAuthentication=no keeper@homebox.local       # check 2: refused
+ssh root@homebox.local                                    # check 3: refused</div>
+      </div>
+      <div class="step">
+        <p><strong>Switch on automatic security updates.</strong> Answer yes to the question about automatic updates.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo apt update &amp;&amp; sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure unattended-upgrades
+cat /etc/apt/apt.conf.d/20auto-upgrades       # check 4</div>
+      </div>
+      <div class="step">
+        <p><strong>Default deny, one door, then enable.</strong> Replace <code>192.168.0.0/16</code> with your own LAN range. Keep a session open while you enable, then test a new login once more.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo apt install -y ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.0.0/16 to any port 22 proto tcp   # use your own LAN range
+sudo ufw show added           # confirm the SSH rule is listed BEFORE enabling
+sudo ufw enable
+sudo ufw status verbose       # check 5</div>
+      </div>
+      <div class="step">
+        <p><strong>Optional: let a coding agent read along.</strong> If an AI assistant helps on the laptop, give it the plan and keep the keyboard on anything that touches access.</p>
+        <div class="prompt-box good"><span class="label">★ A prompt that keeps you in charge</span>I am locking down a Debian-family box over SSH: keys only, no root login,
+unattended-upgrades, ufw default deny with SSH from my LAN only.
+Explain each command before I run it, one at a time, and tell me what
+output means pass. Remind me to test a NEW login before I close any session.
+I type every password myself. Never ask me to paste a password or a private key.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>Router: forward port 22 to the box "just for tonight"
+sshd: PasswordAuthentication yes, PermitRootLogin yes
+ufw enable, then add the SSH rule
+Close the only session, then test</div>
+
+    <div class="callout tip">
+      <p><strong>Locked out on the practice path?</strong> That is what the virtual machine is for. Open its console window, log in there, fix or remove <code>10-lockdown.conf</code>, reload, and run the loop again. Notice how long it took: on a real box under the TV, that console is a monitor and a keyboard you have to carry over.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Reboot the box twice</strong> and run all five checks after each reboot. Every one must still pass without you touching the box.</li>
+      <li><strong>Save the five checks</strong> as a plain text file on your laptop, with the date and your results. Rerun it next month; any change is a question worth answering.</li>
+      <li><strong>Write the first page of your runbook:</strong> the box's name and address, the admin user, which laptop holds the key, and how to reach a console if SSH ever refuses you. No passwords in it.</li>
+      <li><strong>Find your real LAN range</strong> from your laptop's address and, if you used the example range, narrow the SSH rule to it. Rerun check 5.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Why do you test a login in a new terminal before closing the old session?</p>
+      <button class="qopt" type="button">A · SSH only applies new settings to sessions opened after midnight</button>
+      <button class="qopt" type="button">B · The old session slows the box down</button>
+      <button class="qopt" type="button">C · The old session survives a reload, so if the new settings refuse you, you are still inside to fix them</button>
+      <button class="qopt" type="button">D · Closing it first makes the reload faster</button>
+      <p class="qwhy">An open session is not cut off by a reload. It is your rope: only a fresh login proves the new door works, and only after that is it safe to let go.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · What does <code>PasswordAuthentication no</code> prevent?</p>
+      <button class="qopt" type="button">A · Logging in over SSH with a password, so guessed, leaked or reused passwords cannot open a shell</button>
+      <button class="qopt" type="button">B · Using sudo with a password on the box</button>
+      <button class="qopt" type="button">C · Logging in at the box's own console</button>
+      <button class="qopt" type="button">D · Logging in with an SSH key</button>
+      <p class="qwhy">It is an SSH server setting. Keys still work, and your sudo password and the local console are untouched, which is exactly why the console is your way back in.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · The firewall is set to default deny incoming with one rule. What happens to a connection to port 8080 from a phone on your home Wi-Fi?</p>
+      <button class="qopt" type="button">A · It is allowed, because the phone is on the home network</button>
+      <button class="qopt" type="button">B · It is allowed until you reboot</button>
+      <button class="qopt" type="button">C · It is redirected to port 22</button>
+      <button class="qopt" type="button">D · It is dropped, because no rule allows port 8080; the only door is SSH from the LAN</button>
+      <p class="qwhy">Default deny means anything without a rule is dropped, wherever it comes from. You open a new door deliberately, one rule at a time, when a service needs one.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Automatic security updates with unattended-upgrades and dpkg-reconfigure</span><span class="note">Debian wiki, UnattendedUpgrades</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">sshd drop-ins, PasswordAuthentication, PermitRootLogin, sshd -t and -T, first value wins</span><span class="note">OpenSSH manual pages (sshd_config, sshd) and Debian documentation: read at source on the day</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Headless installers, ssh-copy-id, ufw defaults and rules, the Docker and ufw seam</span><span class="note">Debian, Ubuntu, Raspberry Pi OS, ufw and Docker documentation: read at source on the day; screens and flags change</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Hollow Lane household, its rehearsal and its near miss</span><span class="note">Constructed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The five-check table, example names and example outputs</span><span class="note">Constructed for teaching; your output will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Headless</b><span>No desktop. An SSH server, one known user, a fixed address on your network.</span></div>
+      <div class="cheat-item"><b>Keys</b><span>Public half to the box once with ssh-copy-id; the private half never leaves the laptop.</span></div>
+      <div class="cheat-item"><b>The lock</b><span>A drop-in in sshd_config.d: PasswordAuthentication no, PermitRootLogin no.</span></div>
+      <div class="cheat-item"><b>The rope</b><span>Edit, sshd -t, reload, test in a NEW terminal, only then close the old one.</span></div>
+      <div class="cheat-item"><b>Updates</b><span>apt install unattended-upgrades, then sudo dpkg-reconfigure unattended-upgrades.</span></div>
+      <div class="cheat-item"><b>Default deny</b><span>Deny incoming, allow SSH from your LAN range, check the rule, then enable.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A locked box that runs nothing yet. Session 2 gives it work that survives a crash and a reboot: a systemd unit that restarts on failure, a timer for a nightly job that catches up if the box was off, and <code>journalctl</code> to read what happened while you slept.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 1 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="b2-services-that-stay-up.html">Next: Services that stay up →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

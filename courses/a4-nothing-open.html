@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 4 of 6. Why an open port on the home router is an invitation, how a private mesh network lets family devices reach the box with nothing open, and the access map that says who gets in, from which device, to which service.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Nothing open to the internet - learn self hosting with phoebe">
+<meta property="og:description" content="Leader session 4 of 6. Close the open port, join the family to a private network, and write down who gets in.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/a4-nothing-open.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nothing open to the internet - learn self hosting with phoebe">
+<meta name="twitter:description" content="Leader session 4 of 6. Zero open ports, a private mesh, and an access map on one page.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 4 · Nothing open to the internet - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Leader session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Leader track · Session 4 of 6</div>
+    <h1>Nothing open to the <span class="accent">internet</span></h1>
+    <p class="sub">The family wants the photo app to work on the bus, at school and on holiday. The quick answer is to open a port on the router. The better answer is to open nothing at all: put every family device on a small private network, let the box answer only to people you have named, and write those names down on one page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Building</span>
+      <span class="chip audience">Anyone who runs, or pays for, a box at home</span>
+      <span class="chip audience">No code</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Open ports, the mesh, who gets in</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your access map</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 3 made the data come back after a bad day. This session keeps the wrong people from causing one. On the threat list from session 2, family 5 (people and access) usually has one line that nobody likes looking at: a service reachable from the internet because it was the easiest way to make phones work away from home. Tonight that line gets closed, and replaced by something that works better for the family and gives a stranger nothing to knock on.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page access map for your box: every person, every service, every device, and a yes or no in each cell. A list of every port open on your router today, each with a decision (close or keep) and a written reason. And one rule to hold every future request against: "private by default; public only on purpose, with a reason on paper".</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers why an open port is an invitation</span>
+      <h2>An open port is a door facing the street</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A home router's main job, from a security point of view, is to say no. Every connection that starts outside the house and asks to come in is refused, unless someone has told the router to forward it. Opening a port is that instruction: "anything that arrives here, send it to the box". The router stops being a wall and becomes a doorway.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three automated scanners on the internet send knocks toward a home router. Two of the router's ports are closed. One port is open and forwarded to the box under the TV. Behind it the photo app's login page, highlighted, and every bug it has now faces the internet, with notes and media one step away on the same box. A note says this is Hollow Lane before: one port opened to make the phones work away from home, constructed.">
+        <defs>
+          <filter id="a4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="14" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a4aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a4aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a4aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a4aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a4aA" x="30" y="34">THE INTERNET</text>
+        <text class="a4aA" x="330" y="34">YOUR HOUSE</text>
+
+        <g filter="url(#a4aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="180" height="44" rx="6" transform="rotate(-0.6 120 72)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="180" height="44" rx="6" transform="rotate(0.5 120 152)" fill="#FFFFFF"/>
+          <rect x="30" y="210" width="180" height="44" rx="6" transform="rotate(-0.4 120 232)" fill="#FFFFFF"/>
+          <path d="M214 74 L344 148" marker-end="url(#a4aAr)"/>
+          <path d="M214 152 L344 155" marker-end="url(#a4aAr)"/>
+          <path d="M214 230 L344 162" marker-end="url(#a4aAr)"/>
+          <rect x="330" y="50" width="200" height="190" rx="8" transform="rotate(0.4 430 145)" fill="#FFFFFF"/>
+          <rect x="350" y="96" width="160" height="30" rx="5" transform="rotate(-0.5 430 111)" fill="#EEF7F0"/>
+          <rect x="350" y="140" width="160" height="30" rx="5" transform="rotate(0.5 430 155)" fill="#FFF6DE"/>
+          <rect x="350" y="184" width="160" height="30" rx="5" transform="rotate(-0.4 430 199)" fill="#EEF7F0"/>
+          <path d="M514 155 L596 155" marker-end="url(#a4aAr)"/>
+          <rect x="600" y="50" width="250" height="190" rx="8" transform="rotate(-0.4 725 145)" fill="#FFFFFF"/>
+          <rect x="620" y="96" width="210" height="56" rx="6" transform="rotate(0.4 725 124)" fill="#00731D" stroke="#004D13"/>
+          <rect x="620" y="168" width="210" height="52" rx="6" transform="rotate(-0.4 725 194)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="a4aL" x="44" y="70">automated scanner</text>
+        <text class="a4aS" x="44" y="86">knocks on every address</text>
+        <text class="a4aL" x="44" y="150">automated scanner</text>
+        <text class="a4aS" x="44" y="166">tries known login pages</text>
+        <text class="a4aL" x="44" y="230">automated scanner</text>
+        <text class="a4aS" x="44" y="246">tests for known bugs</text>
+
+        <text class="a4aH" x="344" y="76">HOME ROUTER</text>
+        <text class="a4aS" x="364" y="115">port closed: refused</text>
+        <text class="a4aB" x="364" y="159">OPEN, sent to the box</text>
+        <text class="a4aS" x="364" y="203">port closed: refused</text>
+
+        <text class="a4aH" x="614" y="76">THE BOX UNDER THE TV</text>
+        <text class="a4aW" x="634" y="120">photo app login page</text>
+        <text class="a4aW" x="634" y="140">and every bug it has</text>
+        <text class="a4aL" x="634" y="190">notes, media</text>
+        <text class="a4aS" x="634" y="208">same box, one step away</text>
+
+        <text class="a4aN" x="440" y="268" text-anchor="middle">Hollow Lane, before: one port opened "to make the phones work away from home". Constructed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the scanners never needed to know the family; the open port told them where to knock</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Nobody has to find you: they try everyone<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A common comfort is "nobody knows my address, and nobody would bother with a family's photos". Both halves miss how it works. Every address on the internet is probed continuously by automated scanners: programs that walk through address after address, all day, asking each one which ports answer. This is well-known, long-standing behaviour, and it is the reason security teams treat "exposed" and "found" as the same thing. No person chose your house. A program reached your address because it reaches all of them.</p>
+        <p>When a port answers, the scanner records what answered: a login page, a product name, sometimes a version number. That record is what the next program uses to decide what to try. The family's photos were never the target. The open door was.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What sits on the front line<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Opening a port does not expose "a photo app". It exposes that app's login page to every password guess on the internet, and every bug in its code, including the ones nobody has found yet. The security of the whole box now depends on one application being written perfectly and updated the same week a fix appears. A home app maintained by volunteers in their spare time, updated by one adult in their spare evenings, is a lot to stand on that line.</p>
+        <p>And the app does not sit alone. If someone gets past its login, they are on the box that also holds the notes and the media. The open port was for one service; the risk is to all of them.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why "a strong password on the app" is not the fix<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A strong password defends against guessing. It does nothing against a bug that lets a request skip the login altogether, and that is the kind of flaw scanners most like to test, because one working trick opens every box running that version. The professional norm for small, privately used services is therefore to change the question: not "is the login strong enough?" but "why can a stranger reach the login at all?"</p>
+        <p>If you want the attacker's side of this (how exposed services are discovered, what gets tried first, and the frameworks teams use to map those paths), that depth lives in <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">learn-cyber-security-with-phoebe</a>. For a household, one decision covers most of it: nothing on the box faces the internet.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The convenience nobody remembered.</strong> At Hollow Lane, the port was opened on a Sunday afternoon "to make the phones work away from home", and it did. Months later, when the adult who runs the box wrote the threat list in session 2, it took a minute to even remember it was there: a convenience that had quietly become the only door into the house that stayed open all night. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers a private mesh network</span>
+      <h2>Join the devices, not the internet</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The family does not want the photo app on the internet. They want it on their phones, wherever the phones are. A private mesh network gives exactly that: each family device joins one small private network, and those devices can reach each other from anywhere, while everyone else still finds a router that says no to everything.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four family devices, two phones and two laptops, each joined by an encrypted line straight to the box under the TV, highlighted, which the devices reach by name instead of an address. Below, the home router shows zero open ports with nothing listening, and an automated scanner's knock gets no answer. Notes say connections start from inside, and that the free Personal plan of the example tool currently allows up to 6 users and unlimited user devices, per Tailscale pricing read 2026-12-14.">
+        <defs>
+          <filter id="a4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a4bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a4bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a4bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a4bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a4bA" x="30" y="30">FAMILY DEVICES, ANYWHERE</text>
+        <text class="a4bA" x="420" y="44" text-anchor="middle">ENCRYPTED, DEVICE TO DEVICE</text>
+
+        <g filter="url(#a4bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="170" height="40" rx="6" transform="rotate(-0.5 115 64)" fill="#FFFFFF"/>
+          <rect x="30" y="98" width="170" height="40" rx="6" transform="rotate(0.4 115 118)" fill="#FFFFFF"/>
+          <rect x="30" y="152" width="170" height="40" rx="6" transform="rotate(-0.4 115 172)" fill="#FFFFFF"/>
+          <rect x="30" y="206" width="170" height="40" rx="6" transform="rotate(0.5 115 226)" fill="#FFFFFF"/>
+          <path d="M204 64 L636 118" marker-end="url(#a4bAr)"/>
+          <path d="M204 118 L636 132" marker-end="url(#a4bAr)"/>
+          <path d="M204 172 L636 148" marker-end="url(#a4bAr)"/>
+          <path d="M204 226 L636 162" marker-end="url(#a4bAr)"/>
+          <rect x="640" y="84" width="210" height="110" rx="8" transform="rotate(-0.4 745 139)" fill="#00731D" stroke="#004D13"/>
+          <rect x="30" y="264" width="200" height="44" rx="6" transform="rotate(-0.4 130 286)" fill="#FFFFFF"/>
+          <path d="M234 286 L320 286" marker-end="url(#a4bAr)"/>
+          <rect x="330" y="258" width="260" height="56" rx="8" transform="rotate(0.4 460 286)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="a4bL" x="44" y="68">adult 1 · phone</text>
+        <text class="a4bL" x="44" y="122">adult 2 · laptop</text>
+        <text class="a4bL" x="44" y="176">teen 1 · phone</text>
+        <text class="a4bL" x="44" y="230">teen 2 · laptop</text>
+
+        <text class="a4bW" x="656" y="116">the box under the TV</text>
+        <text class="a4bW" x="656" y="138">joined to the mesh</text>
+        <text class="a4bW" x="656" y="160">reached by name: "box"</text>
+        <text class="a4bW" x="656" y="180">not by an address</text>
+
+        <text class="a4bL" x="44" y="284">automated scanner</text>
+        <text class="a4bS" x="44" y="300">knocks: no answer</text>
+
+        <text class="a4bH" x="344" y="280">HOME ROUTER</text>
+        <text class="a4bV" x="344" y="302">0 open ports</text>
+        <text class="a4bS" x="460" y="302">nothing listening</text>
+
+        <text class="a4bS" x="620" y="290">devices connect out to each other;</text>
+        <text class="a4bS" x="620" y="306">nothing waits for a knock</text>
+
+        <text class="a4bN" x="440" y="340" text-anchor="middle">free Personal plan: up to 6 users, unlimited user devices (Tailscale pricing, read 2026-12-14)</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every family device reaches the box, and the router still refuses everyone else</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>How the mesh changes the picture<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Each device the family uses (the phones, the laptops, the box itself) gets a small app and joins one private network. From then on, those devices talk to each other directly, encrypted from one device to the other, whether the phone is on home Wi-Fi, a school network or mobile data. The connections start from inside each device and reach out, so the router never has to accept anything that arrives uninvited. The port can be closed, and the photo app still works on the bus.</p>
+        <p>The practical difference is who can even see the login page. With an open port: anyone on the internet. With the mesh: only devices that someone in the family joined, on purpose.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Names instead of numbers, and what it costs<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The example the builder track uses is Tailscale. Its MagicDNS feature registers a name for every device on the private network, so a teenager types "box" rather than a string of numbers that changes when the router restarts. Fewer numbers means fewer support calls to the adult who runs it.</p>
+        <p>On cost: the free Personal plan currently allows up to 6 users and unlimited user devices, for non-commercial use (Tailscale pricing page, read 2026-12-14). Older guides quote different limits; those are superseded, and plan terms change, so check the pricing page on the day you decide. A family of four fits, with room for two more people.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Tailscale is an example, not the only answer<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Alternatives exist. You can run WireGuard directly, which is the encrypted tunnel technology several mesh tools build on, and set up each connection yourself. Other mesh VPN products and open-source projects offer a similar "join the devices" model with different trade-offs in who runs the coordination service, how much you configure by hand, and what the free tier allows. This session does not rank them. The leader's decision is the shape: private network in, nothing open on the router. Which tool delivers that shape is a choice for whoever runs the box, made against your own scorecard from session 1.</p>
+        <p>The commands (installing it on the box, joining devices, closing the router port and checking from a phone off Wi-Fi) are in <a href="b4-private-access.html">builder session 4</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The port closes, the phones keep working.</strong> At Hollow Lane, the adult who runs the box joined the four phones and laptops to a private mesh one evening, checked that the photo app still loaded on mobile data, and only then closed the router port. The next morning one teenager noticed nothing at all, which was the point. The other asked why the address had changed to "box". Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers who gets in, and public only on purpose</span>
+      <h2>Write down who gets in</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Closing the port answers "can a stranger reach it?". The next question is quieter and lasts longer: of the people you did let in, who can reach what, from which device? If the answer lives only in one adult's head, it will be wrong within a year: a lost phone, a cousin who visited, a teenager who now needs less, or more.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An access map grid. Columns: person, devices, photos, notes, media, admin. Adult 1 on phone and laptop: yes to photos, notes and media, and the only yes for admin, highlighted. Adult 2 on phone and laptop: yes, yes, yes, no admin. Teen 1 on phone: own and shared photos, own notes, media yes, no admin. Teen 2 on phone and laptop: same as teen 1. Cousin, visit over: no devices, access removed, no admin. The internet: no to every service, no public exceptions written. A note says one row per person and a lost phone changes one cell, constructed.">
+        <defs>
+          <filter id="a4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a4cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a4cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a4cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a4cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a4cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="30" width="820" height="40" rx="6" transform="rotate(-0.2 440 50)" fill="#EEF7F0"/>
+          <rect x="30" y="76" width="820" height="34" rx="6" transform="rotate(0.2 440 93)" fill="#FFFFFF"/>
+          <rect x="30" y="116" width="820" height="34" rx="6" transform="rotate(-0.2 440 133)" fill="#FFFFFF"/>
+          <rect x="30" y="156" width="820" height="34" rx="6" transform="rotate(0.2 440 173)" fill="#FFFFFF"/>
+          <rect x="30" y="196" width="820" height="34" rx="6" transform="rotate(-0.2 440 213)" fill="#FFFFFF"/>
+          <rect x="30" y="236" width="820" height="34" rx="6" transform="rotate(0.2 440 253)" fill="#FFFFFF"/>
+          <rect x="30" y="276" width="820" height="34" rx="6" transform="rotate(-0.2 440 293)" fill="#FFF6DE"/>
+          <path d="M170 34 L170 306"/>
+          <path d="M350 34 L350 306"/>
+          <path d="M480 34 L480 306"/>
+          <path d="M610 34 L610 306"/>
+          <path d="M730 34 L730 306"/>
+          <rect x="736" y="79" width="108" height="28" rx="5" transform="rotate(-0.5 790 93)" fill="#00731D" stroke="#004D13"/>
+        </g>
+
+        <text class="a4cH" x="42" y="55">person</text>
+        <text class="a4cH" x="182" y="55">devices</text>
+        <text class="a4cH" x="362" y="55">photos</text>
+        <text class="a4cH" x="492" y="55">notes</text>
+        <text class="a4cH" x="622" y="55">media</text>
+        <text class="a4cH" x="742" y="55">admin</text>
+
+        <text class="a4cL" x="42" y="98">adult 1</text>
+        <text class="a4cS" x="182" y="98">phone, laptop</text>
+        <text class="a4cS" x="362" y="98">yes</text>
+        <text class="a4cS" x="492" y="98">yes</text>
+        <text class="a4cS" x="622" y="98">yes</text>
+        <text class="a4cW" x="748" y="98">yes, only one</text>
+
+        <text class="a4cL" x="42" y="138">adult 2</text>
+        <text class="a4cS" x="182" y="138">phone, laptop</text>
+        <text class="a4cS" x="362" y="138">yes</text>
+        <text class="a4cS" x="492" y="138">yes</text>
+        <text class="a4cS" x="622" y="138">yes</text>
+        <text class="a4cS" x="742" y="138">no</text>
+
+        <text class="a4cL" x="42" y="178">teen 1</text>
+        <text class="a4cS" x="182" y="178">phone</text>
+        <text class="a4cS" x="362" y="178">own + shared</text>
+        <text class="a4cS" x="492" y="178">own</text>
+        <text class="a4cS" x="622" y="178">yes</text>
+        <text class="a4cS" x="742" y="178">no</text>
+
+        <text class="a4cL" x="42" y="218">teen 2</text>
+        <text class="a4cS" x="182" y="218">phone, laptop</text>
+        <text class="a4cS" x="362" y="218">own + shared</text>
+        <text class="a4cS" x="492" y="218">own</text>
+        <text class="a4cS" x="622" y="218">yes</text>
+        <text class="a4cS" x="742" y="218">no</text>
+
+        <text class="a4cL" x="42" y="258">cousin</text>
+        <text class="a4cS" x="182" y="258">none (visit over)</text>
+        <text class="a4cS" x="362" y="258">removed</text>
+        <text class="a4cS" x="492" y="258">never</text>
+        <text class="a4cS" x="622" y="258">removed</text>
+        <text class="a4cS" x="742" y="258">no</text>
+
+        <text class="a4cL" x="42" y="298">the internet</text>
+        <text class="a4cB" x="182" y="298">no exceptions</text>
+        <text class="a4cB" x="362" y="298">no</text>
+        <text class="a4cB" x="492" y="298">no</text>
+        <text class="a4cB" x="622" y="298">no</text>
+        <text class="a4cB" x="742" y="298">no</text>
+
+        <text class="a4cN" x="440" y="332" text-anchor="middle">one row per person, one column per service; a lost phone changes one cell. Constructed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one person holds admin, and the internet row says no in every cell</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The access map: person x service x device<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>One row per person, one column per service, and a column listing the devices each person uses. In each cell: yes, no, or a narrower yes ("own notes only"). Two rules make it useful. First, <strong>admin is its own column</strong>, and as few people as possible hold it: being able to use the photo app is very different from being able to change who else can. Second, <strong>the internet gets a row</strong>, and in a healthy household that row says no in every cell. Writing it down turns "I think nothing is public" into something you can check.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>When a phone is lost<span class="mini">1 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A lost or stolen phone is a device that was trusted yesterday and is not trusted today. The access map tells you exactly what it could reach. The response is the same every time: remove that device from the private network the same day (every mesh tool has an admin page listing joined devices), sign it out of the apps it was logged into, and change any password that was saved on it. Then update the map with the date. The person keeps their row; only the device leaves.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Serve or funnel: private by default, public on purpose<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Tailscale draws the line in its own commands. <code>tailscale serve</code> shares a service on the box with devices on your private network only. <code>tailscale funnel</code> exposes it to the public internet, on ports 443, 8443 or 10000, and is marked beta (Tailscale knowledge base, read 2026-12-14). They are one word apart and worlds apart in effect: funnel puts the service back in front of the scanners from Part 1.</p>
+        <p>Sometimes a public link is genuinely wanted, for example a single shared album for a family event. Treat it as a deliberate exception: one service, one reason written down, an owner, and an end date. It gets its own line in the internet row of the access map, so anyone reading the map sees it. An exception with no written reason is just an open port with a nicer name.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Machine names are not secret<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>When the box gets an HTTPS certificate for its private name (<code>tailscale cert</code> requests one from Let's Encrypt), that machine name is recorded in the public Certificate Transparency logs, which anyone can search (Tailscale knowledge base, read 2026-12-14). The service stays private; the name does not. So name machines plainly ("box", "media"), never with anything that reveals a secret, an address, a person's full name or what is valuable on it. "box" tells the world nothing. A name like "smith-family-tax-records" tells it a great deal.</p>
+        <p>For handling real secrets (passwords and keys used by scripts or AI agents), see <a href="https://phoebefu6.github.io/learn-agent-secrets-access-with-phoebe/">learn-agent-secrets-access-with-phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Serve stays home, funnel goes public.</strong> Tailscale documents the two commands side by side: serve shares a local service within the tailnet only, while funnel exposes it to the public internet on ports 443, 8443 and 10000, and funnel is a beta feature. The same tool that closes the door can open it again with one word, which is why the choice belongs on the access map, not in someone's memory. Source: Tailscale knowledge base, read 2026-12-14.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Draw your access map, then close what you can</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">No commands. A sheet of paper or a spreadsheet, your router's admin page, and twenty minutes. If you do not run a box yet, draw the map for the one you are planning: it is far easier to start with nothing open than to close things later.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after at Hollow Lane. Before, in a red panel: the router has one port open, forwarded to the box; the photo app login page is on the internet; anyone can reach it; no access list is written. After, in a green-tinted panel: the router has zero ports open, highlighted; the photo app is on the private network only; four people on their own devices can reach it; the access map is one page, dated. A note says this is constructed and your router and list will differ.">
+        <defs>
+          <filter id="a4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a4dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a4dW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a4dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a4dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="380" height="196" rx="8" transform="rotate(-0.4 220 138)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="470" y="40" width="380" height="196" rx="8" transform="rotate(0.4 660 138)" fill="#EEF7F0"/>
+          <rect x="46" y="82" width="250" height="32" rx="6" transform="rotate(0.5 171 98)" fill="#FFF6DE"/>
+          <rect x="486" y="82" width="150" height="32" rx="6" transform="rotate(-0.5 561 98)" fill="#00731D" stroke="#004D13"/>
+          <path d="M416 138 L462 138" marker-end="url(#a4dAr)"/>
+        </g>
+
+        <text class="a4dH" x="46" y="68">BEFORE</text>
+        <text class="a4dB" x="60" y="103">1 port open, forwarded to the box</text>
+        <text class="a4dL" x="46" y="146">photo app login: on the internet</text>
+        <text class="a4dL" x="46" y="170">who can reach it: anyone</text>
+        <text class="a4dL" x="46" y="194">access list: none written</text>
+        <text class="a4dL" x="46" y="218">public exceptions: one, no reason</text>
+
+        <text class="a4dH" x="486" y="68">AFTER</text>
+        <text class="a4dW" x="500" y="103">0 ports open</text>
+        <text class="a4dL" x="486" y="146">photo app: private network only</text>
+        <text class="a4dL" x="486" y="170">who can reach it: 4 named people</text>
+        <text class="a4dL" x="486" y="194">access map: one page, dated</text>
+        <text class="a4dL" x="486" y="218">public exceptions: none</text>
+
+        <text class="a4dN" x="440" y="258" text-anchor="middle">Hollow Lane's before and after. Constructed: your router and your list will differ</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the after column is shorter to read and has nothing for a scanner to find</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the people and the services.</strong> Rows: everyone who uses the box, including anyone who used it once (a visiting relative, a babysitter). Columns: each service, plus a separate "admin" column. Add one final row called "the internet".</p>
+      </div>
+      <div class="step">
+        <p><strong>Add the devices, then fill every cell.</strong> Next to each person, list the devices they use. In each cell write yes, no, or a narrower yes. Be honest about today, not about what you intend: if the cousin's account still exists, the cell says yes.</p>
+        <div class="prompt-box good"><span class="label">★ Two rows, fully written (constructed)</span>adult 2 | phone, laptop | photos: yes | notes: yes | media: yes | admin: no
+the internet | - | photos: no | notes: no | media: no | admin: no</div>
+      </div>
+      <div class="step">
+        <p><strong>List every port open on your router today.</strong> Open the router's admin page in a browser (the address and login are usually printed on a sticker on the router, or in its manual). Look for a section called "port forwarding", "virtual servers", "NAT" or "applications and gaming", and also check whether a setting called UPnP is on, since it lets devices open ports by themselves. Write down every entry you find: the port, where it points, and who you think set it up. An empty list is a good finding; write that down too.</p>
+      </div>
+      <div class="step">
+        <p><strong>Decide close or keep for each port, with a reason.</strong> The default is close, once the family devices reach the service through the private network instead. A port you keep becomes a public exception: write the service, the reason, the owner and an end date, and add it to the internet row of the map. The person who runs the box makes the change; the decision and the reason are yours to write.</p>
+      </div>
+      <div class="step">
+        <p><strong>Ask an AI to look for over-broad access.</strong> Paste the map, not any passwords or addresses.</p>
+        <div class="prompt-box good"><span class="label">★ Ask any AI to review your access map</span>Here is the access map for a small home server (a mini PC running a photo library, a notes app and a media library for a family). Rows are people, columns are services plus an "admin" column, and the last row is "the internet". Each person's devices are listed.
+
+[paste your map, with no passwords, keys or IP addresses]
+
+Review it for over-broad access:
+1. Which cells grant more than that person plausibly needs? Explain why.
+2. How many people hold admin, and is that more than necessary?
+3. Are there people or devices that look stale (a visitor, an old phone)?
+4. Does the internet row say no everywhere? If not, is each exception given a written reason, an owner and an end date?
+Then list the three changes you would make first. Do not recommend products. Only critique the map.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The map that is not a map</span>Who has access: the family
+Public: I think just the photo app?
+Admin: whoever knows the password
+(no rows, no devices, no reasons, no date)</div>
+
+    <div class="callout tip">
+      <p><strong>Date the map.</strong> An access map is true on the day it is written. Put the date at the top, and revisit it whenever a device is lost, someone visits, or a teenager's needs change. Session 6 folds this page into the handover runbook.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Finish the access map</strong> for every person, service and device, date it, and keep it with the threat list from session 2.</li>
+      <li><strong>Finish the port list</strong> from your router's admin page, including whether UPnP is on, with a close or keep decision and a written reason for each entry.</li>
+      <li><strong>Agree the lost-phone routine</strong> with the person who runs the box: who removes the device, which apps get signed out, which passwords change, and how they will hear about it on the day.</li>
+      <li><strong>Check your machine names.</strong> List what each device on your network is called and rename any that reveal a person's full name, an address or what is valuable on it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Why does zero open ports on the home router matter, even for a family nobody would target?</p>
+      <button class="qopt" type="button">A · Because open ports make the home internet connection noticeably slower</button>
+      <button class="qopt" type="button">B · Because routers stop receiving updates once a port is opened</button>
+      <button class="qopt" type="button">C · Because automated scanners probe every address continuously, so an open port puts the app's login page and its bugs in front of all of them</button>
+      <button class="qopt" type="button">D · Because a private mesh network refuses to work while any port is open</button>
+      <p class="qwhy">Nobody has to choose your house: scanners reach every address. An open port turns one application's login and code into the front line for the whole box. With nothing open, there is nothing for them to find.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · What is the difference between Tailscale's serve and funnel?</p>
+      <button class="qopt" type="button">A · Serve is for photos and funnel is for video</button>
+      <button class="qopt" type="button">B · Serve shares a service with devices on your private network only; funnel exposes it to the public internet</button>
+      <button class="qopt" type="button">C · Serve needs a paid plan; funnel is free</button>
+      <button class="qopt" type="button">D · There is no real difference; funnel is the older name for serve</button>
+      <p class="qwhy">Serve keeps the service inside the tailnet. Funnel (beta, ports 443, 8443 and 10000) puts it on the public internet, which makes it a deliberate exception that needs a written reason, an owner and an end date on the access map.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · A teenager's phone is lost on the bus. What should happen first?</p>
+      <button class="qopt" type="button">A · Nothing: the phone has a screen lock, so the box is safe</button>
+      <button class="qopt" type="button">B · Remove the teenager's row from the access map permanently</button>
+      <button class="qopt" type="button">C · Open a port on the router so the phone can be located</button>
+      <button class="qopt" type="button">D · Remove that device from the private network the same day, sign it out of its apps, change any password saved on it, and date the change on the map</button>
+      <p class="qwhy">The person keeps their access; the device loses it. The access map shows exactly what the phone could reach, so you know what to sign out and which passwords to change.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">MagicDNS device names; serve shares within the tailnet only; funnel exposes to the public internet on ports 443, 8443, 10000, beta</span><span class="note">Tailscale knowledge base, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Free Personal plan: up to 6 users, unlimited user devices, non-commercial use</span><span class="note">Tailscale pricing page, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">tailscale cert uses Let's Encrypt; machine names then appear in public Certificate Transparency logs</span><span class="note">Tailscale knowledge base, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Continuous automated scanning, zero open ports, the access map and the lost-device routine</span><span class="note">Well-known behaviour and practitioner norm, framed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane, its open port, its access map and its before and after</span><span class="note">Constructed for teaching; your numbers will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Open port</b><span>Scanners reach every address. A forwarded port puts one app's login and bugs in front of all of them.</span></div>
+      <div class="cheat-item"><b>The target</b><span>Zero open ports on the router. Family devices join a private mesh instead.</span></div>
+      <div class="cheat-item"><b>Free tier, today</b><span>Tailscale Personal: up to 6 users, unlimited user devices. Check on the day.</span></div>
+      <div class="cheat-item"><b>Access map</b><span>Person x service x device, an admin column, and an internet row that says no.</span></div>
+      <div class="cheat-item"><b>Serve vs funnel</b><span>Serve: private network only. Funnel: public internet, beta. Public only with a written reason.</span></div>
+      <div class="cheat-item"><b>Lost phone</b><span>Remove the device the same day, sign it out, change saved passwords, date the map.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The box is private, backed up and restorable. Session 5 asks what it really costs: a three-year sheet with the box, the disks, the power, the cloud storage for the offsite copy and, the biggest line for most households, the hours, set against the subscriptions it replaces.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 4 of 6 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a3-backups-and-restores.html">← Prev: Backups are a promise, restores are proof</a> &nbsp;·&nbsp; <a href="a5-the-real-running-cost.html">Next: The real running cost →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
