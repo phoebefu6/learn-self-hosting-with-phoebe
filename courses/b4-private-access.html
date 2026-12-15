@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 4 of 8. Private access for a home box: join every family device to a private mesh with Tailscale, open the notes app by name over HTTPS inside the tailnet only, know what a certificate reveals in public logs, then close the router port and prove it from a phone on mobile data.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Private access - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 4 of 8. A private mesh, names and HTTPS inside it, and zero open ports on the router, checked from a phone on mobile data.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b4-private-access.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Private access - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 4 of 8. Every family device in, nothing on the internet able to knock.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 4 · Private access - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 4 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 4 of 8</div>
+    <h1>Private <span class="accent">access</span></h1>
+    <p class="sub">The family wants the notes app on a phone at the bus stop. The old answer was a port opened on the router, which also hands every scanner on the internet a door to try. Tonight you build the other answer: a private mesh that only your own devices can join, a name and HTTPS inside it, and a router with nothing forwarded. Then you prove it the only way that counts, from a phone on mobile data.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Stretch</span>
+      <span class="chip audience">Builders, comfortable in a terminal</span>
+      <span class="chip audience">Debian-family Linux box or a local VM</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Mesh, names, closing the door</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: notes by name</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 locked the box, session 2 taught it to restart what it runs, and session 3 put the notes app in a container bound to <code>127.0.0.1:8081</code>, so only the box itself can reach it. That is safe and useless to a teenager on a train. Tonight closes the gap without opening anything: every family device joins one private network, the notes app gets a name and a padlock inside it, and the router goes back to forwarding nothing at all. The leader version of this decision, with the access map, is <a href="a4-nothing-open.html">leader session 4, "Nothing open to the internet"</a>.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Tailscale on the box and on at least one phone; the notes app open by name over HTTPS from that phone on mobile data; a router with no port forwarding rule and UPnP off; a mobile-data check showing the old public address answers nothing; and a written note of which device names you accept will appear in public certificate logs. Practice path: a local virtual machine joined to your tailnet works for every step except the router.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the mesh</span>
+      <h2>One private network for the family's devices</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A mesh network gives each of your devices an encrypted path to each of the others, wherever they are. Every device dials out to join; nothing needs to dial in through the router. That single property is why the router can keep every port closed.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three family devices on the left, a parent's phone, a teenager's laptop and a second phone, each signed in with its own app, join a private mesh in the middle. Tunnels go out from each device; nothing comes in through an open port. The mesh reaches the box under the TV, which runs photos, notes and media. Below the box, the home router has zero ports forwarded, and the open internet finds nothing to open. Note: each device signs in with its own app; the free Personal plan allows up to 6 users and unlimited devices, check on the day.">
+        <defs>
+          <filter id="b4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b4aHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="1.2" opacity=".5"/></pattern>
+          <marker id="b4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b4aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b4aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b4aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b4aR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+          .b4aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b4aA" x="30" y="26">FAMILY DEVICES</text>
+        <text class="b4aA" x="290" y="26">PRIVATE MESH (THE TAILNET)</text>
+        <text class="b4aA" x="660" y="26">UNDER THE TV</text>
+
+        <g filter="url(#b4aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="170" height="46" rx="6" transform="rotate(-0.5 115 63)" fill="#FFFFFF"/>
+          <rect x="30" y="102" width="170" height="46" rx="6" transform="rotate(0.4 115 125)" fill="#FFFFFF"/>
+          <rect x="30" y="164" width="170" height="46" rx="6" transform="rotate(-0.4 115 187)" fill="#FFFFFF"/>
+          <rect x="290" y="40" width="300" height="170" rx="12" transform="rotate(0.3 440 125)" fill="url(#b4aHc)"/>
+          <rect x="306" y="96" width="268" height="58" rx="6" transform="rotate(-0.3 440 125)" fill="#FFFFFF"/>
+          <path d="M204 63 L286 90" marker-end="url(#b4aAr)"/>
+          <path d="M204 125 L286 125" marker-end="url(#b4aAr)"/>
+          <path d="M204 187 L286 160" marker-end="url(#b4aAr)"/>
+          <path d="M594 110 L656 110" marker-end="url(#b4aAr)"/>
+          <rect x="660" y="80" width="190" height="60" rx="8" transform="rotate(-0.5 755 110)" fill="#00731D" stroke="#004D13"/>
+          <rect x="660" y="164" width="190" height="46" rx="6" transform="rotate(0.4 755 187)" fill="#EEF7F0"/>
+          <rect x="660" y="226" width="190" height="44" rx="6" transform="rotate(-0.4 755 248)" fill="#FEF2F2" stroke="#991B1B"/>
+        </g>
+
+        <text class="b4aL" x="44" y="61">Parent's phone</text>
+        <text class="b4aS" x="44" y="77">own app, own sign-in</text>
+        <text class="b4aL" x="44" y="123">Teen's laptop</text>
+        <text class="b4aS" x="44" y="139">own app, own sign-in</text>
+        <text class="b4aL" x="44" y="185">Second phone</text>
+        <text class="b4aS" x="44" y="201">own app, own sign-in</text>
+
+        <text class="b4aH" x="320" y="118">encrypted tunnels, device to device</text>
+        <text class="b4aS" x="320" y="136">each device dials out to join; nothing</text>
+        <text class="b4aS" x="320" y="150">comes in through an open router port</text>
+
+        <text class="b4aW" x="674" y="106">homebox (mini PC)</text>
+        <text class="b4aW" x="674" y="124">photos, notes, media</text>
+        <text class="b4aL" x="674" y="184">home router</text>
+        <text class="b4aS" x="674" y="200">0 ports forwarded</text>
+        <text class="b4aR" x="674" y="245">the open internet</text>
+        <text class="b4aS" x="674" y="261">finds nothing to open</text>
+
+        <text class="b4aB" x="30" y="296">Free Personal plan: up to 6 users, unlimited user devices, non-commercial. Check the pricing page on the day.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every arrow points outward from a device into the mesh; none points inward through the router</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Install, read first, then bring the box up<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Tailscale's Linux install is one documented line: <code>curl -fsSL https://tailscale.com/install.sh | sh</code>, then <code>sudo tailscale up</code>. Piping a script from the internet into a shell runs whatever the server sent, so download it to a file, open it, read what it does (it adds a package repository and installs the package), then run it. That habit costs one minute and covers every install script you will meet.</p>
+        <p><code>sudo tailscale up</code> prints a sign-in link. You open it and approve the box yourself; no login goes into a file, a script or a prompt. From then on the box has a tailnet address and, with MagicDNS on, a short name such as <code>homebox</code> that your other devices can use.</p>
+        <p>Never piped a script before, or unsure what <code>sudo</code> is doing? The shell basics live in <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">learn-command-line-with-phoebe</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>One person, one sign-in, one device at a time<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Each phone and laptop installs the Tailscale app from its normal app store and signs in as its owner. Two adults and two teenagers are four users, inside the free Personal plan's limit of up to 6 users with unlimited user devices, for non-commercial use. Plans change, and older articles still quote different limits: read the pricing page on the day you set up.</p>
+        <p>Separate sign-ins matter later. When a teenager loses a phone, you remove that one device from the admin console and nobody else notices. A shared family login turns every lost phone into a reset for everyone.</p>
+        <table class="clean">
+          <tr><th>Device</th><th>How it joins</th><th>Who signs in</th></tr>
+          <tr><td>The box</td><td><code>sudo tailscale up</code>, approve the link</td><td>The adult who runs it</td></tr>
+          <tr><td>Phones</td><td>App store, Tailscale app</td><td>The phone's owner</td></tr>
+          <tr><td>Laptops</td><td>Tailscale's installer for that system</td><td>The laptop's owner</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Four people, five devices, one evening.</strong> At Hollow Lane the adult who runs the box brought it up first, then sat at the kitchen table while each family member installed the app and signed in on their own phone. The older teenager's laptop joined the next morning. Nobody shared a password, and the admin console showed each device under its owner's name. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers names and HTTPS inside</span>
+      <h2>A name, a padlock, and still no one outside</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The notes app listens only on <code>127.0.0.1</code>, so nothing else can reach it directly. <code>tailscale serve</code> is the doorman: it accepts requests that arrive over the tailnet and passes them to that local port. Your phone asks for the box by name, MagicDNS answers, serve forwards, and the app never faces even the home Wi-Fi.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The request path for the notes app. One: a phone on mobile data opens https://homebox plus your tailnet name. Two: MagicDNS turns that name into the box's tailnet address. Three: tailscale serve on the box takes the HTTPS request and forwards it to a local port. Four: the notes app on 127.0.0.1 port 8081, unreachable on the home network. Every hop stays inside the tailnet. Below, two panels: serve reaches devices in your tailnet only and is the family's default; funnel exposes the app to the public internet, is in beta, uses ports 443, 8443 and 10000, and stays off unless there is a written reason. A note says HTTPS on a tailnet name puts the certificate in public Certificate Transparency logs, so the machine name becomes public.">
+        <defs>
+          <filter id="b4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="58" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b4bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b4bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b4bX { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b4bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b4bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b4bR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+        </style>
+
+        <g filter="url(#b4bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="30" width="180" height="116" rx="8" transform="rotate(-0.5 110 88)" fill="#FFFFFF"/>
+          <rect x="240" y="30" width="180" height="116" rx="8" transform="rotate(0.4 330 88)" fill="#EEF7F0"/>
+          <rect x="460" y="30" width="180" height="116" rx="8" transform="rotate(-0.4 550 88)" fill="#EEF7F0"/>
+          <rect x="680" y="30" width="180" height="116" rx="8" transform="rotate(0.5 770 88)" fill="#00731D" stroke="#004D13"/>
+          <path d="M203 88 L236 88" marker-end="url(#b4bAr)"/>
+          <path d="M423 88 L456 88" marker-end="url(#b4bAr)"/>
+          <path d="M643 88 L676 88" marker-end="url(#b4bAr)"/>
+          <path d="M22 158 L22 168 L858 168 L858 158"/>
+          <rect x="20" y="196" width="410" height="58" rx="6" transform="rotate(-0.3 225 225)" fill="#EEF7F0"/>
+          <rect x="450" y="196" width="410" height="58" rx="6" transform="rotate(0.3 655 225)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="20" y="270" width="840" height="30" rx="6" transform="rotate(-0.2 440 285)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b4bV" x="34" y="54">1</text>
+        <text class="b4bL" x="34" y="78">Phone, mobile data</text>
+        <text class="b4bS" x="34" y="96">opens https://homebox</text>
+        <text class="b4bS" x="34" y="112">plus your tailnet name</text>
+
+        <text class="b4bV" x="254" y="54">2</text>
+        <text class="b4bL" x="254" y="78">MagicDNS</text>
+        <text class="b4bS" x="254" y="96">turns the name into</text>
+        <text class="b4bS" x="254" y="112">the box's tailnet address</text>
+
+        <text class="b4bV" x="474" y="54">3</text>
+        <text class="b4bL" x="474" y="78">tailscale serve</text>
+        <text class="b4bS" x="474" y="96">on the box, takes HTTPS</text>
+        <text class="b4bS" x="474" y="112">forwards to a local port</text>
+
+        <text class="b4bX" x="694" y="54">4</text>
+        <text class="b4bW" x="694" y="78">notes app</text>
+        <text class="b4bW" x="694" y="96">127.0.0.1:8081</text>
+        <text class="b4bW" x="694" y="114">not on the home LAN</text>
+
+        <text class="b4bA" x="440" y="186" text-anchor="middle">every hop stays inside the tailnet</text>
+
+        <text class="b4bL" x="34" y="218">serve: devices in your tailnet only</text>
+        <text class="b4bS" x="34" y="238">the family's default; nothing is public</text>
+        <text class="b4bR" x="464" y="218">funnel: the public internet (beta)</text>
+        <text class="b4bS" x="464" y="238">ports 443, 8443, 10000; off unless written down</text>
+
+        <text class="b4bB" x="34" y="290">HTTPS on a tailnet name: the cert lands in public CT logs, so the machine name is public.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the app never moves off 127.0.0.1; serve is the only thing that talks to it, and serve only listens to the tailnet</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Serve versus funnel, in one sentence each<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong><code>tailscale serve</code></strong> shares a local service with devices in your tailnet, and with nobody else. <strong><code>tailscale funnel</code></strong> shares the same service with the whole public internet, on ports 443, 8443 or 10000, and is documented as beta. They sit one word apart on the command line, which is exactly why the difference needs saying out loud.</p>
+        <p>The norm for a family box: serve for everything, funnel for nothing, unless someone writes down which app, for whom, for how long, and who turns it off. A shared photo album for a wedding weekend might pass that test. "It was easier" does not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a certificate tells the world<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Browsers want HTTPS, and a padlock on <code>homebox</code> needs a real certificate. <code>tailscale cert</code> fetches a Let's Encrypt certificate for the box's tailnet name. Publicly trusted certificates are recorded in Certificate Transparency (CT) logs, which anyone can search. Tailscale's documentation says it plainly: once you do this, your machine names appear in those public logs.</p>
+        <p>That does not open a door. Nobody outside the tailnet can connect to the name. It does publish a fact: that a machine with that name exists in your tailnet. So name devices like a stranger is reading the list. <code>homebox</code> is fine; <code>teen-diary-server</code> is a story you did not mean to tell.</p>
+        <p>Two practical notes from the same documentation. Certificates fetched as files with <code>tailscale cert</code> are yours to renew, so a forgotten renewal shows up months later as a browser warning. When serve handles HTTPS for you, you do not manage those files yourself. The first time you ask for HTTPS, Tailscale may ask you to enable HTTPS certificates for the tailnet in the admin console; that switch is the moment names start reaching the logs.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Optional: Caddy as one front door<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Caddy is a web server whose automatic HTTPS provisions and renews TLS certificates for the sites it serves. Some builders put Caddy in front of several apps so there is one place that knows every route. If you do, keep the same rule as tonight: Caddy listens only where the tailnet can reach it, never on an address the router forwards. For one notes app and one photo library, <code>tailscale serve</code> alone is less to maintain. Add Caddy when you have a reason you can name, not because a tutorial had it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A name you did not publish, published.</strong> Tailscale documents that when you get a certificate for a tailnet name, the machine name is written to the public Certificate Transparency logs. The traffic stays private; the name does not. That is a documented behaviour of how public certificates work, not a flaw, and the fix is simply to choose names you are happy for anyone to read. Source: Tailscale knowledge base, read 2026-12-14.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers closing the door</span>
+      <h2>Zero open ports, proved from outside</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A private path in is only half the job. The old public path has to go, and "I think I removed it" is not a check. The check is a phone with Wi-Fi off: the old public address answers nothing, the tailnet name opens the app.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 314" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after. Before, one open port: an internet scanner reaches the home router, where port 443 is forwarded, and lands on the photo app, public to anyone at any time. After, zero open ports: the internet scanner reaches the router with nothing forwarded and UPnP off, and gets no answer; the family phone on mobile data reaches the box through the tailnet. The check along the bottom: phone on mobile data, old public address gives no answer, the homebox name opens the notes app.">
+        <defs>
+          <filter id="b4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b4cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b4cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b4cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b4cR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+        </style>
+
+        <g filter="url(#b4cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="20" width="410" height="212" rx="10" transform="rotate(-0.3 225 126)" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="450" y="20" width="410" height="212" rx="10" transform="rotate(0.3 655 126)" fill="#EEF7F0"/>
+
+          <rect x="40" y="70" width="150" height="46" rx="6" transform="rotate(0.5 115 93)" fill="#FFFFFF"/>
+          <rect x="260" y="70" width="150" height="46" rx="6" transform="rotate(-0.5 335 93)" fill="#FFFFFF" stroke="#991B1B"/>
+          <rect x="260" y="164" width="150" height="46" rx="6" transform="rotate(0.4 335 187)" fill="#FFFFFF"/>
+          <path d="M194 93 L256 93" stroke="#991B1B" marker-end="url(#b4cAr)"/>
+          <path d="M335 120 L335 160" stroke="#991B1B" marker-end="url(#b4cAr)"/>
+
+          <rect x="470" y="70" width="150" height="46" rx="6" transform="rotate(-0.5 545 93)" fill="#FFFFFF"/>
+          <rect x="690" y="70" width="150" height="46" rx="6" transform="rotate(0.5 765 93)" fill="#FFFFFF"/>
+          <path d="M624 93 L654 93" stroke-dasharray="4 5"/>
+          <path d="M660 86 L672 100 M672 86 L660 100" stroke="#991B1B"/>
+          <rect x="470" y="164" width="150" height="46" rx="6" transform="rotate(0.4 545 187)" fill="#FFFFFF"/>
+          <rect x="690" y="164" width="150" height="46" rx="6" transform="rotate(-0.4 765 187)" fill="#00731D" stroke="#004D13"/>
+          <path d="M624 187 L686 187" stroke="#00731D" stroke-width="3" marker-end="url(#b4cAr)"/>
+
+          <rect x="20" y="248" width="840" height="46" rx="6" transform="rotate(-0.2 440 271)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b4cR" x="40" y="46">BEFORE: one open port</text>
+        <text class="b4cA" x="470" y="46">AFTER: zero open ports</text>
+
+        <text class="b4cL" x="54" y="91">internet scanner</text>
+        <text class="b4cS" x="54" y="107">anyone, any time</text>
+        <text class="b4cL" x="274" y="91">home router</text>
+        <text class="b4cR" x="274" y="107">port 443 forwarded</text>
+        <text class="b4cL" x="274" y="185">photo app</text>
+        <text class="b4cR" x="274" y="201">public to the world</text>
+
+        <text class="b4cL" x="484" y="91">internet scanner</text>
+        <text class="b4cS" x="484" y="107">anyone, any time</text>
+        <text class="b4cL" x="704" y="91">home router</text>
+        <text class="b4cS" x="704" y="107">0 forwarded, UPnP off</text>
+        <text class="b4cL" x="484" y="185">family phone</text>
+        <text class="b4cS" x="484" y="201">mobile data, tailnet</text>
+        <text class="b4cW" x="704" y="185">homebox</text>
+        <text class="b4cW" x="704" y="201">notes, photos</text>
+
+        <text class="b4cB" x="34" y="268">The check, phone on mobile data (Wi-Fi off):</text>
+        <text class="b4cB" x="34" y="285">old public address gives no answer · the homebox name opens the notes app</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the after picture only counts once the phone on mobile data has confirmed both halves of the check</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Remove the forward, then switch off UPnP<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every router's admin page looks different, but the two places are always there. Sign in to the router's admin page from a device on the home network. Find the section usually called <strong>port forwarding</strong> (sometimes "virtual servers" or "NAT rules") and delete every rule that points at the box. Then find <strong>UPnP</strong> and switch it off: UPnP lets a device on your network open a port by itself, which quietly undoes the first step.</p>
+        <p>Write down what you removed and when. If something in the house stops working, the note tells you exactly what changed, and the answer is to move that thing onto the tailnet, not to put the rule back.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The outside check, and a lost phone<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Why mobile data.</strong> A phone on home Wi-Fi is inside your network, so it proves nothing about what the internet sees. Switch Wi-Fi off, then try the old public address the photo app used to answer on. A timeout or a refusal is the pass. Then open the tailnet name; the notes app loading is the second pass. Both halves, every time you change the router.</p>
+        <p><strong>A lost or replaced device.</strong> In the Tailscale admin console, find the device in the machines list and remove it. Its path into the tailnet ends there, and the other family devices carry on. Do it the same day the phone goes missing; it takes less time than the call to the phone shop.</p>
+        <p>The attacker's view of an open port (how services are found, what gets tried first, the frameworks teams use) is the depth of <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">learn-cyber-security-with-phoebe</a>. For a household, the single decision above covers most of it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The port that was "to make the phones work".</strong> Hollow Lane's photo app had been reachable from the internet through a forwarded port, opened so the phones could upload away from home. Once every phone was on the tailnet, the adult deleted the rule, switched off UPnP, and stood in the garden with Wi-Fi off: the old address timed out and the photo app opened by name. The router has forwarded nothing since. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The notes app by name, from a phone on mobile data</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Install, bring the box up, join a phone, serve the notes app from session 3, open it by name on mobile data, then close the router port and repeat the check. Practice path: run every step in a local virtual machine joined to your tailnet, and skip the router step. Commands are shown; your output will differ in names, addresses and versions.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks and what a pass looks like. One, tailscale status: lists the box and your phone. Two, tailscale serve status: shows the box's name forwarding to 127.0.0.1 port 8081. Three, phone on mobile data opens the homebox name: the notes app loads with a padlock. Four, router admin page: no port forwarding rules and UPnP off. Five, phone on mobile data tries the old public address: it times out or refuses. A note: stop at the first failed check and fix it before session 5.">
+        <defs>
+          <filter id="b4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b4dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b4dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b4dW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b4dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+        </style>
+
+        <g filter="url(#b4dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="30" rx="6" transform="rotate(0.2 440 73)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="820" height="30" rx="6" transform="rotate(-0.2 440 109)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="820" height="30" rx="6" transform="rotate(0.2 440 145)" fill="#00731D" stroke="#004D13"/>
+          <rect x="30" y="166" width="820" height="30" rx="6" transform="rotate(-0.2 440 181)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="820" height="30" rx="6" transform="rotate(0.2 440 217)" fill="#FFFFFF"/>
+          <path d="M300 24 L300 126"/>
+          <path d="M300 164 L300 230"/>
+        </g>
+        <text class="b4dH" x="44" y="41">check</text>
+        <text class="b4dH" x="314" y="41">a pass looks like</text>
+        <text class="b4dL" x="44" y="78">1 · tailscale status</text>
+        <text class="b4dS" x="314" y="78">lists the box and your phone, both online</text>
+        <text class="b4dL" x="44" y="114">2 · tailscale serve status</text>
+        <text class="b4dS" x="314" y="114">the box's name forwarding to 127.0.0.1:8081</text>
+        <text class="b4dW" x="44" y="150">3 · phone, mobile data, homebox name</text>
+        <text class="b4dW" x="314" y="150">the notes app loads with a padlock</text>
+        <text class="b4dL" x="44" y="186">4 · router admin page</text>
+        <text class="b4dS" x="314" y="186">no port forwarding rules; UPnP off</text>
+        <text class="b4dL" x="44" y="222">5 · phone, mobile data, old address</text>
+        <text class="b4dS" x="314" y="222">times out or refuses: nothing answers</text>
+        <text class="b4dB" x="30" y="260">Stop at the first failed check. Every one has a single right answer, so a wrong one is a cheap fix tonight.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - check 3 is the one the family feels; checks 4 and 5 are the ones that keep the house safe</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install Tailscale on the box, reading the script first.</strong> The documented one-liner pipes the script straight into a shell. Do the same thing in three steps so you see it before it runs.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>curl -fsSL https://tailscale.com/install.sh -o /tmp/ts-install.sh
+less /tmp/ts-install.sh          # read it: it adds a repository and installs a package
+sh /tmp/ts-install.sh
+tailscale version                # your version will differ</div>
+      </div>
+      <div class="step">
+        <p><strong>Bring the box up.</strong> Open the printed link on your own device and approve the box. You type the sign-in; nothing goes into a file or a prompt.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo tailscale up
+tailscale status                 # check 1: the box is listed</div>
+      </div>
+      <div class="step">
+        <p><strong>Join your phone.</strong> Install the Tailscale app from the phone's app store and sign in as yourself. Run <code>tailscale status</code> on the box again: the phone should now be listed too.</p>
+      </div>
+      <div class="step">
+        <p><strong>Serve the notes app inside the tailnet.</strong> The notes app from session 3 listens on <code>127.0.0.1:8081</code>. Point serve at it. Check <code>tailscale serve --help</code> for the current syntax: it has changed between versions, and the help on your box is the one that matches your install. The first time, you may be asked to enable HTTPS for the tailnet in the admin console; remember that this is when names start appearing in public CT logs.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, one current form</span>tailscale serve --help           # confirm the syntax for your version
+sudo tailscale serve --bg 8081   # tailnet only: forwards HTTPS to 127.0.0.1:8081
+tailscale serve status           # check 2: name -&gt; 127.0.0.1:8081</div>
+      </div>
+      <div class="step">
+        <p><strong>Open it by name from the phone on mobile data.</strong> Wi-Fi off. In the phone's browser, open the address <code>tailscale serve status</code> printed, which looks like <code>https://homebox.</code> followed by your tailnet's name. The notes app should load with a padlock. That is check 3.</p>
+      </div>
+      <div class="step">
+        <p><strong>Close the router port, then repeat the check.</strong> On the router admin page, delete every port forwarding rule that points at the box and switch UPnP off (check 4). Back on the phone, Wi-Fi still off, try the old public address: it should time out or refuse (check 5). Then open the tailnet name once more: still loads. Write the date and what you removed in your rebuild notes from session 1.</p>
+        <div class="prompt-box good"><span class="label">★ If an AI helps you find the router settings</span>My home router is a [brand and model]. In plain steps, where in its admin page
+do I find port forwarding rules and the UPnP setting, and how do I delete a rule
+and switch UPnP off? Do not suggest opening or forwarding any port.
+I will sign in to the router myself; never ask me for its password.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>Router: keep port 443 forwarded "just in case"
+Box: tailscale funnel on the notes app because serve "did not work"
+Names: a device called teen-diary-server, now in public CT logs</div>
+
+    <div class="callout tip">
+      <p><strong>When the name does not load.</strong> Work the checks in order. Not in <code>tailscale status</code>? The phone is not signed in. Serve status empty? Step 4 did not stick; read the help again. The app loads on the box with <code>curl http://127.0.0.1:8081</code> but not by name? The problem is serve, not the app. Never fix any of these by forwarding a port.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Join every family device</strong> that should use the box, each with its owner's own sign-in, and confirm each one in <code>tailscale status</code>.</li>
+      <li><strong>Read your names as a stranger would.</strong> List every device name in the admin console, and rename any you would not want in a public log before more certificates are issued.</li>
+      <li><strong>Run the mobile-data check again tomorrow</strong> from a different phone: old public address answers nothing, the tailnet name opens the notes app. Write both results down with the date.</li>
+      <li><strong>Rehearse a lost phone.</strong> Find where in the admin console you would remove a device, and write the three clicks in your rebuild notes so anyone in the house could do it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · What is the difference between <code>tailscale serve</code> and <code>tailscale funnel</code>?</p>
+      <button class="qopt" type="button">A · Serve is for files and funnel is for web apps</button>
+      <button class="qopt" type="button">B · They do the same thing; funnel is just faster</button>
+      <button class="qopt" type="button">C · Serve shares a local service inside your tailnet only; funnel exposes it to the public internet</button>
+      <button class="qopt" type="button">D · Funnel works only on the home Wi-Fi</button>
+      <p class="qwhy">Serve keeps the app reachable only by your own devices. Funnel publishes it to anyone, on ports 443, 8443 or 10000, and is documented as beta. A family box uses serve and leaves funnel off unless there is a written reason.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · You get a certificate for your box's tailnet name. What do public Certificate Transparency logs now reveal?</p>
+      <button class="qopt" type="button">A · The machine name in your tailnet, so choose names you are happy for anyone to read</button>
+      <button class="qopt" type="button">B · The notes themselves</button>
+      <button class="qopt" type="button">C · Your home's public IP address and an open port to it</button>
+      <button class="qopt" type="button">D · Nothing; tailnet certificates are never logged</button>
+      <p class="qwhy">Tailscale documents that machine names appear in the public CT logs once you use <code>tailscale cert</code>. The name becomes public; the traffic and the app stay private, and nobody outside the tailnet can connect.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · How do you check that nothing on the box is open from outside?</p>
+      <button class="qopt" type="button">A · Open the app from a laptop on the home Wi-Fi</button>
+      <button class="qopt" type="button">B · Check that the app's container is running</button>
+      <button class="qopt" type="button">C · Trust the router because you think you removed the rule</button>
+      <button class="qopt" type="button">D · From a phone on mobile data, confirm the old public address answers nothing and the tailnet name still opens the app</button>
+      <p class="qwhy">Home Wi-Fi is inside your network, so it cannot show what the internet sees. Mobile data puts the phone outside: the old address must stay silent, and the tailnet name must still work.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Linux install one-liner, <code>sudo tailscale up</code>, MagicDNS names, serve inside the tailnet only, funnel to the public internet on 443, 8443, 10000 (beta)</span><span class="note">Tailscale knowledge base and pricing page, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Free Personal plan: up to 6 users, unlimited user devices, non-commercial use</span><span class="note">Tailscale knowledge base and pricing page, read 2026-12-14; check on the day</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>tailscale cert</code>: a Let's Encrypt certificate for the tailnet name; machine names appear in public CT logs; file-based certs you renew yourself</span><span class="note">Tailscale knowledge base and pricing page, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Caddy automatic HTTPS provisions and renews TLS certificates</span><span class="note">Caddy documentation, automatic HTTPS</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane's devices joining the mesh and the router port closed</span><span class="note">Constructed for teaching; your devices and router will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Read, then run</b><span>Download the install script, read it, run it. Then <code>sudo tailscale up</code> and approve it yourself.</span></div>
+      <div class="cheat-item"><b>One person, one sign-in</b><span>Every device signs in as its owner, so a lost phone is one removal, not a family reset.</span></div>
+      <div class="cheat-item"><b>Serve, not funnel</b><span>Serve stays inside the tailnet. Funnel is the public internet and needs a written reason.</span></div>
+      <div class="cheat-item"><b>Names are public</b><span>A certificate puts the machine name in public CT logs. Name devices for a stranger's eyes.</span></div>
+      <div class="cheat-item"><b>Zero forwards</b><span>Delete every port forwarding rule and switch UPnP off. Write down what you removed.</span></div>
+      <div class="cheat-item"><b>Prove it outside</b><span>Phone on mobile data: old address silent, tailnet name opens the app. Both, every time.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The box is up, private and reachable by the family. It still has one copy of everything. Builder session 5 sets restic to back up to a USB disk and to an offsite bucket on a timer, with keep rules, pruning and a check that actually reads the data.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 4 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b3-containers-on-one-box.html">← Prev: Containers on one box</a> &nbsp;·&nbsp; <a href="b5-backups-that-run-themselves.html">Next: Backups that run themselves →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

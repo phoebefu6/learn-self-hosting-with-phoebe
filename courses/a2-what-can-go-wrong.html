@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 2 of 6. Five failure families for a box at home: hardware, power and heat, the site, logical, and people and access. A likelihood x damage grid, why the likeliest bad day is a deleted folder rather than a dead drive, and the one defence each family needs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What can go wrong - learn self hosting with phoebe">
+<meta property="og:description" content="Leader session 2 of 6. Five failure families, one likelihood x damage grid, and a written threat list for your own box.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/a2-what-can-go-wrong.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What can go wrong - learn self hosting with phoebe">
+<meta name="twitter:description" content="Leader session 2 of 6. Five failure families, one grid, and the threat list you write tonight.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 2 · What can go wrong - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Leader session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Leader track · Session 2 of 6</div>
+    <h1>What can go <span class="accent">wrong</span></h1>
+    <p class="sub">A mini PC under the TV holds a family's photos, notes and films. Most nights nothing happens to it. Tonight we name the five ways something does: a part dies, the power or the heat misbehaves, the house itself has a bad day, the data is deleted or scrambled, or the wrong person gets in. Then we place them on one honest grid and find that the likeliest bad day needs no broken part at all.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Start here</span>
+      <span class="chip audience">Anyone who runs, or pays for, a box at home</span>
+      <span class="chip audience">No code</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Five families, one grid</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your threat list</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 decided what is worth hosting at all. This session asks the question that comes before any backup plan: what, exactly, are you defending against? "The drive might die" is the answer most people give, and it is the least useful one, because it is one family out of five and rarely the likeliest. A defence chosen for the wrong failure looks reassuring right up to the day the real one arrives.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page threat list for your own box: one realistic event per failure family, your likelihood guess, the damage it would do, and the defence you have today, written down even when the honest answer is "none". Plus one sentence to test every later purchase against: "which family does this defend, and which ones walk straight past it?"</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the five failure families</span>
+      <h2>Five ways a box at home has a bad day</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Every failure a home server meets falls into one of five families. They are worth separating because each one destroys something different, and so each one needs a different defence. A family you never named is a family you never defended.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five failure families point at one box under the TV that holds photos, notes and media. Hardware: a drive or the board dies, destroying the live copy. Power and heat: a cut, a surge or a hot cupboard, destroying open files and wearing the disk. The site: fire, flood or theft at home, destroying every copy kept in the house. Logical: ransomware or a bad delete, destroying data and then every synced copy. People and access: a shared password or an open port, destroying privacy and then the data. A note says no single defence covers all five.">
+        <defs>
+          <filter id="a2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a2aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a2aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a2aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="30" width="250" height="74" rx="6" transform="rotate(-0.6 155 67)" fill="#FFFFFF"/>
+          <rect x="600" y="30" width="250" height="74" rx="6" transform="rotate(0.5 725 67)" fill="#FFFFFF"/>
+          <rect x="30" y="150" width="250" height="74" rx="6" transform="rotate(0.4 155 187)" fill="#FFFFFF"/>
+          <rect x="600" y="150" width="250" height="74" rx="6" transform="rotate(-0.5 725 187)" fill="#FFFFFF"/>
+          <rect x="315" y="270" width="250" height="74" rx="6" transform="rotate(0.4 440 307)" fill="#FFFFFF"/>
+          <rect x="340" y="146" width="200" height="74" rx="8" transform="rotate(-0.3 440 183)" fill="#00731D" stroke="#004D13"/>
+          <path d="M284 96 L334 142" marker-end="url(#a2aAr)"/>
+          <path d="M596 96 L546 142" marker-end="url(#a2aAr)"/>
+          <path d="M284 187 L334 184" marker-end="url(#a2aAr)"/>
+          <path d="M596 187 L546 184" marker-end="url(#a2aAr)"/>
+          <path d="M440 266 L440 226" marker-end="url(#a2aAr)"/>
+        </g>
+
+        <text class="a2aW" x="440" y="178" text-anchor="middle">the box under the TV</text>
+        <text class="a2aW" x="440" y="196" text-anchor="middle">photos, notes, media</text>
+
+        <text class="a2aH" x="44" y="52">1 · HARDWARE</text>
+        <text class="a2aL" x="44" y="72">a drive or the board dies</text>
+        <text class="a2aS" x="44" y="90">destroys: the live copy</text>
+
+        <text class="a2aH" x="614" y="52">2 · POWER AND HEAT</text>
+        <text class="a2aL" x="614" y="72">a cut, a surge, a hot cupboard</text>
+        <text class="a2aS" x="614" y="90">destroys: open files, disk life</text>
+
+        <text class="a2aH" x="44" y="172">3 · THE SITE</text>
+        <text class="a2aL" x="44" y="192">fire, flood or theft at home</text>
+        <text class="a2aS" x="44" y="210">destroys: every copy in the house</text>
+
+        <text class="a2aH" x="614" y="172">4 · LOGICAL</text>
+        <text class="a2aL" x="614" y="192">ransomware or a bad delete</text>
+        <text class="a2aS" x="614" y="210">destroys: every synced copy</text>
+
+        <text class="a2aH" x="329" y="292">5 · PEOPLE AND ACCESS</text>
+        <text class="a2aL" x="329" y="312">shared password, open port</text>
+        <text class="a2aS" x="329" y="330">destroys: privacy, then the data</text>
+
+        <text class="a2aN" x="440" y="366" text-anchor="middle">each family destroys something different, so no single defence covers all five</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five families, five different things lost; a drive failure is only the top-left box</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Hardware: read the fleet numbers honestly<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The best public record of how often drives die comes from Backblaze, which publishes failure counts for its own fleet of data-centre hard drives. Across that fleet the annualized failure rate (AFR) for 2025 was 1.36%, down from 1.55% in 2024. In plain words: of every 100 drives running for a year, between one and two failed.</p>
+        <p>The average hides a wide spread. In the second quarter of 2026, among models with enough drives to count, the lowest rate was 0.55% and the highest was 9.33%, and Backblaze itself flags anything above 6.95% as an outlier. So "a drive fails about 1% a year" is not a fact about your drive. The honest sentence is: depending on the model, somewhere from about half a percent to about nine percent a year, and you usually do not know which end you bought.</p>
+        <p>Two cautions before you carry these numbers home. They describe hard drives in a cooled, monitored data centre, not an SSD in a warm TV cabinet. And they are rates for a fleet, so they tell you how often, never when.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Age: even, then a late spike, not a steady climb<span class="mini">1 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A common belief is that a drive gets steadily riskier every year. Backblaze's 2025 look at its own data says otherwise for modern drives: they fail at a fairly even rate through most of their working life, then the rate spikes late, with the 2025 curve peaking at 4.25% at about ten years. The practical reading: a three-year-old drive is not "due". It is roughly as likely to fail this year as last year, which also means a brand new drive is not safe either.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Power, heat and the site<span class="mini">1 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Power and heat</strong> rarely destroy a box outright. They corrupt the file that was being written when the power cut, and they wear a disk that sits in a closed cupboard with no airflow. <strong>The site</strong> is the house itself: a fire, a burst pipe, a break-in. Its signature is that it takes every copy inside the walls at once, which is why a USB disk sitting next to the box defends against the first family and not this one.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Logical and people: failures with no broken part<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Logical</strong> failures leave the hardware perfect and the data wrong. Ransomware encrypts files and leaves a note. A bad delete removes a folder someone thought was theirs. Here the helpful machinery turns against you: a sync app exists to make every device match, so it faithfully copies the delete to every phone and laptop within minutes. Nothing failed. Everything did exactly what it was built to do.</p>
+        <p><strong>People and access</strong> covers who can get in: a password shared on the family group chat, an account for a visiting cousin that was never removed, a service reachable from the internet through a port someone opened on the router. These first cost privacy, then, if the wrong person arrives, the data. Leader session 4 is entirely about closing that last door.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The port that made the phones work.</strong> At Hollow Lane the photo app was reachable from anywhere, through a port opened on the router "to make the phones work away from home". The adult who runs the box listed it as a convenience, not a risk. On their first family list it appeared under none of the five headings, because nobody had written the headings down yet. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers likelihood x damage</span>
+      <h2>The grid that reorders your worries</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Five families are a list. To decide what to defend first you need two more facts about each event: how often you expect it, and how much it would hurt. Put them on a three-by-three grid and the order of your worries usually changes.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A three by three grid. Columns are likelihood per year: rare, sometimes, likely. Rows are damage: severe, painful, minor. Rare and severe holds a dead drive and fire, flood or theft. Sometimes and severe holds an open port found and ransomware. Likely and severe, highlighted, holds a bad delete synced everywhere. Sometimes and painful holds a power cut mid-write and a shared password. Rare and painful holds a fan failing in a hot cupboard. Likely and minor holds a power blip that reboots the box. A note says every placement is a written assumption for Hollow Lane, constructed, and your numbers will differ.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="27" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a2bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a2bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a2bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a2bA" x="40" y="30">DAMAGE</text>
+
+        <g filter="url(#a2bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="140" y="40" width="220" height="70" rx="4" transform="rotate(-0.3 250 75)" fill="#EEF7F0"/>
+          <rect x="360" y="40" width="220" height="70" rx="4" transform="rotate(0.3 470 75)" fill="#EEF7F0"/>
+          <rect x="580" y="40" width="220" height="70" rx="4" transform="rotate(-0.3 690 75)" fill="#00731D" stroke="#004D13"/>
+          <rect x="140" y="110" width="220" height="70" rx="4" transform="rotate(0.3 250 145)" fill="#FFFFFF"/>
+          <rect x="360" y="110" width="220" height="70" rx="4" transform="rotate(-0.3 470 145)" fill="#FFF6DE"/>
+          <rect x="580" y="110" width="220" height="70" rx="4" transform="rotate(0.3 690 145)" fill="#FFF6DE"/>
+          <rect x="140" y="180" width="220" height="70" rx="4" transform="rotate(-0.3 250 215)" fill="#FFFFFF"/>
+          <rect x="360" y="180" width="220" height="70" rx="4" transform="rotate(0.3 470 215)" fill="#FFFFFF"/>
+          <rect x="580" y="180" width="220" height="70" rx="4" transform="rotate(-0.3 690 215)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a2bA" x="128" y="79" text-anchor="end">severe</text>
+        <text class="a2bA" x="128" y="149" text-anchor="end">painful</text>
+        <text class="a2bA" x="128" y="219" text-anchor="end">minor</text>
+
+        <text class="a2bL" x="154" y="68">dead drive</text>
+        <text class="a2bL" x="154" y="90">fire, flood or theft</text>
+        <text class="a2bL" x="374" y="68">open port found</text>
+        <text class="a2bL" x="374" y="90">ransomware</text>
+        <text class="a2bW" x="594" y="68">a bad delete,</text>
+        <text class="a2bW" x="594" y="90">synced everywhere</text>
+
+        <text class="a2bL" x="154" y="149">fan fails, hot cupboard</text>
+        <text class="a2bL" x="374" y="138">power cut mid-write</text>
+        <text class="a2bL" x="374" y="160">shared password leaks</text>
+
+        <text class="a2bL" x="594" y="219">power blip, box reboots</text>
+
+        <text class="a2bA" x="250" y="272" text-anchor="middle">rare</text>
+        <text class="a2bA" x="470" y="272" text-anchor="middle">sometimes</text>
+        <text class="a2bA" x="690" y="272" text-anchor="middle">likely</text>
+        <text class="a2bA" x="470" y="292" text-anchor="middle">LIKELIHOOD PER YEAR (YOUR GUESS)</text>
+
+        <text class="a2bN" x="440" y="318" text-anchor="middle">every placement is a written assumption for Hollow Lane. Constructed: your numbers will differ</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the top-right cell is a person and a sync app, not a broken part</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The grid in three questions<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For each event ask: <strong>how often</strong> would I expect this in a year (rare, sometimes, likely)? <strong>How bad</strong> would the day be (minor: an evening lost; painful: some data or trust lost; severe: years of photos gone or strangers inside)? And <strong>what would I lose first</strong>? Three columns, three rows, nine cells. Three levels are deliberate: a household cannot tell a 3% event from a 4% one, but it can tell rare from likely, and the argument about which cell is the useful part.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why the delete beats the dead drive<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A single drive at the fleet average fails in roughly 1 to 2 years out of 100. A house with two teenagers, two adults and a shared photo folder will see someone delete, move or overwrite the wrong thing far more often than that, and the sync app will copy the mistake everywhere before anyone notices. That is a guess, not a measured rate, and you should write it down as one. But for most households it moves the bad delete to the top-right cell and the dead drive down to rare. The defence for the top-right cell is not a spare drive. It is a copy that remembers yesterday.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A grid is a set of assumptions, not a set of facts<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Only one row of the grid has public data behind it: hardware, and even that is a data-centre fleet, not your cupboard. Every other placement is your judgement. That is fine, as long as it is written as judgement. Next to each event write the assumption that put it there: "likely, because four people share one photo folder", "rare, because the box is in an upstairs room". When an assumption changes (a new teenager with admin rights, a move to a flat with a basement), the grid changes with it.</p>
+        <p>Two common errors. The first is placing events by how vivid they feel: a house fire is memorable and rare, a wrong delete is boring and frequent. The second is leaving a cell empty because nothing came to mind, which usually means a family was skipped. Walk the five families in order, one event each, and the empty cells become honest.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The folder that vanished on six devices.</strong> At Hollow Lane a teenager tidied "their" photos and deleted a shared folder of family holidays. The sync app did its job: within minutes the folder was gone from both phones, both laptops and the box itself. Nothing was broken, no alarm fired, and the single drive under the TV was perfectly healthy. This is the event that started the family's backup project. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers what each family needs</span>
+      <h2>One family, one defence</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Once the families are named, the defences almost choose themselves, and so do the gaps. The mistake to avoid is buying one defence and feeling covered for all five.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 414" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five rows map each failure family to its defence. Hardware maps to a spare copy on another drive, so a dead drive is restored from the copy. Power and heat maps to a UPS and airflow, for a clean shutdown and a cool disk. The site maps to a copy outside the house, which survives fire and theft. Logical maps to a versioned copy with history, highlighted, so yesterday is still there. People and access maps to least access and nothing open, so there are fewer ways in. Below, a red panel: a RAID 1 mirror copies every write including deletes to a second drive, so it covers hardware only and families 2 to 5 pass straight through it.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="38" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a2cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a2cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a2cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a2cA" x="44" y="28">FAILURE FAMILY</text>
+        <text class="a2cA" x="344" y="28">DEFENCE</text>
+        <text class="a2cA" x="664" y="28">WHAT IT BUYS YOU</text>
+
+        <g filter="url(#a2cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="220" height="44" rx="6" transform="rotate(-0.5 140 62)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="220" height="44" rx="6" transform="rotate(0.4 140 116)" fill="#FFFFFF"/>
+          <rect x="30" y="148" width="220" height="44" rx="6" transform="rotate(-0.4 140 170)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="220" height="44" rx="6" transform="rotate(0.5 140 224)" fill="#FFFFFF"/>
+          <rect x="30" y="256" width="220" height="44" rx="6" transform="rotate(-0.4 140 278)" fill="#FFFFFF"/>
+          <path d="M254 62 L324 62" marker-end="url(#a2cAr)"/>
+          <path d="M254 116 L324 116" marker-end="url(#a2cAr)"/>
+          <path d="M254 170 L324 170" marker-end="url(#a2cAr)"/>
+          <path d="M254 224 L324 224" marker-end="url(#a2cAr)"/>
+          <path d="M254 278 L324 278" marker-end="url(#a2cAr)"/>
+          <rect x="330" y="40" width="300" height="44" rx="6" transform="rotate(0.4 480 62)" fill="#EEF7F0"/>
+          <rect x="330" y="94" width="300" height="44" rx="6" transform="rotate(-0.4 480 116)" fill="#EEF7F0"/>
+          <rect x="330" y="148" width="300" height="44" rx="6" transform="rotate(0.5 480 170)" fill="#EEF7F0"/>
+          <rect x="330" y="202" width="300" height="44" rx="6" transform="rotate(-0.4 480 224)" fill="#00731D" stroke="#004D13"/>
+          <rect x="330" y="256" width="300" height="44" rx="6" transform="rotate(0.4 480 278)" fill="#EEF7F0"/>
+          <rect x="30" y="324" width="820" height="60" rx="6" transform="rotate(-0.2 440 354)" fill="#FEF2F2" stroke="#991B1B"/>
+        </g>
+
+        <text class="a2cL" x="44" y="66">1 · Hardware</text>
+        <text class="a2cL" x="44" y="120">2 · Power and heat</text>
+        <text class="a2cL" x="44" y="174">3 · The site</text>
+        <text class="a2cL" x="44" y="228">4 · Logical</text>
+        <text class="a2cL" x="44" y="282">5 · People and access</text>
+
+        <text class="a2cL" x="344" y="66">a spare copy on another drive</text>
+        <text class="a2cL" x="344" y="120">a UPS and airflow</text>
+        <text class="a2cL" x="344" y="174">a copy outside the house</text>
+        <text class="a2cW" x="344" y="228">a versioned copy, with history</text>
+        <text class="a2cL" x="344" y="282">least access, nothing open</text>
+
+        <text class="a2cS" x="664" y="66">restore from the copy</text>
+        <text class="a2cS" x="664" y="120">clean shutdown, cool disk</text>
+        <text class="a2cS" x="664" y="174">survives fire and theft</text>
+        <text class="a2cS" x="664" y="228">yesterday is still there</text>
+        <text class="a2cS" x="664" y="282">fewer ways in</text>
+
+        <text class="a2cH" x="44" y="348">RAID 1 mirror: a second drive that copies every write, deletes included</text>
+        <text class="a2cS" x="44" y="368">it covers family 1 only; a delete, ransomware, a fire or an intruder passes straight through to both drives</text>
+
+        <text class="a2cN" x="440" y="406" text-anchor="middle">five families, five defences; the highlighted row answers the likeliest event</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - each family needs its own defence, and a mirror answers only the first</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Read the mapping row by row<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Hardware</strong> needs a second copy on a different drive, so a dead drive is an evening of restoring rather than a loss. <strong>Power and heat</strong> need a small UPS that lets the box shut down cleanly, and a shelf with air around it. <strong>The site</strong> needs one copy that lives somewhere else: a relative's house, a cloud bucket. <strong>Logical</strong> failures need a copy that keeps history, so last Tuesday's folder still exists after today's delete. <strong>People and access</strong> need the least access that works: separate accounts, no shared passwords, nothing reachable from the internet.</p>
+        <p>Notice that one well-designed backup can cover three rows at once (another drive, offsite, versioned). That is exactly the shape session 3 builds. Notice also that no backup covers rows 2 and 5: those are a cable, a shelf and a set of habits.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>RAID is not a backup<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A RAID mirror writes every change to two drives at once. That is its whole purpose, and it is excellent at family 1: one drive dies, the other carries on. But "every change" includes the delete, the ransomware encryption and the corrupted file. Within the same second, both drives hold the damage. A fire takes both, and an intruder sees both. A mirror keeps the box running; it does not bring yesterday back. The professional norm is blunt for that reason: treat RAID as uptime, never as a backup.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where attacker paths live<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Family 5 has a whole discipline behind it: how an attacker finds an exposed service, what they try first, and the frameworks security teams use to map those paths. A household does not need that depth to act. It needs three habits: one account per person, a password manager instead of a shared password, and no service reachable from the internet. If you want the attacker's view, the frameworks and the methods, they live in <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">learn-cyber-security-with-phoebe</a>. Leader session 4 covers the household side: closing the open port and letting family devices in through a private network instead.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The defence that answered the wrong row.</strong> After the vanished folder, Hollow Lane's first instinct was "buy a second drive". Walking the grid, they saw that a second drive answers row 1, while their actual bad day sat in row 4. The question they took into session 3 changed from "how many drives?" to "how far back can we go?" Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Write your own threat list</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">No box needed, no commands. A blank page, your household or team, and twenty minutes of honesty. If you do not run a box yet, write the list for the one you are considering: it is the cheapest point at which to find out what you would be signing up to defend.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An example threat list with five columns: family, one realistic event, likelihood, damage, and defence today. Hardware: the SSD dies with no warning, rare, severe, none with one drive. Power and heat: a cut during a write, sometimes, painful, none. The site: a break-in and the box is taken, rare, severe, none. Logical, highlighted: a folder deleted and synced, likely, severe, none. People and access: the photo app port is open, sometimes, severe, an app password. A note says this is Hollow Lane's first draft, constructed, and your list will differ.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="45" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a2dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a2dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a2dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a2dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a2dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="30" width="820" height="40" rx="6" transform="rotate(-0.2 440 50)" fill="#EEF7F0"/>
+          <rect x="30" y="76" width="820" height="34" rx="6" transform="rotate(0.2 440 93)" fill="#FFFFFF"/>
+          <rect x="30" y="116" width="820" height="34" rx="6" transform="rotate(-0.2 440 133)" fill="#FFFFFF"/>
+          <rect x="30" y="156" width="820" height="34" rx="6" transform="rotate(0.2 440 173)" fill="#FFFFFF"/>
+          <rect x="30" y="196" width="820" height="34" rx="6" transform="rotate(-0.2 440 213)" fill="#FFF6DE"/>
+          <rect x="30" y="236" width="820" height="34" rx="6" transform="rotate(0.2 440 253)" fill="#FFFFFF"/>
+          <path d="M180 34 L180 266"/>
+          <path d="M440 34 L440 266"/>
+          <path d="M560 34 L560 266"/>
+          <path d="M680 34 L680 266"/>
+        </g>
+
+        <text class="a2dH" x="42" y="55">family</text>
+        <text class="a2dH" x="192" y="55">one realistic event</text>
+        <text class="a2dH" x="452" y="55">likelihood</text>
+        <text class="a2dH" x="572" y="55">damage</text>
+        <text class="a2dH" x="692" y="55">defence today</text>
+
+        <text class="a2dL" x="42" y="98">Hardware</text>
+        <text class="a2dS" x="192" y="98">the SSD dies with no warning</text>
+        <text class="a2dS" x="452" y="98">rare</text>
+        <text class="a2dS" x="572" y="98">severe</text>
+        <text class="a2dS" x="692" y="98">none (one drive)</text>
+
+        <text class="a2dL" x="42" y="138">Power, heat</text>
+        <text class="a2dS" x="192" y="138">a cut during a write</text>
+        <text class="a2dS" x="452" y="138">sometimes</text>
+        <text class="a2dS" x="572" y="138">painful</text>
+        <text class="a2dS" x="692" y="138">none</text>
+
+        <text class="a2dL" x="42" y="178">The site</text>
+        <text class="a2dS" x="192" y="178">a break-in, the box is taken</text>
+        <text class="a2dS" x="452" y="178">rare</text>
+        <text class="a2dS" x="572" y="178">severe</text>
+        <text class="a2dS" x="692" y="178">none</text>
+
+        <text class="a2dL" x="42" y="218">Logical</text>
+        <text class="a2dS" x="192" y="218">a shared folder deleted, then synced</text>
+        <text class="a2dB" x="452" y="218">likely</text>
+        <text class="a2dB" x="572" y="218">severe</text>
+        <text class="a2dB" x="692" y="218">none</text>
+
+        <text class="a2dL" x="42" y="258">People, access</text>
+        <text class="a2dS" x="192" y="258">the photo app port is open</text>
+        <text class="a2dS" x="452" y="258">sometimes</text>
+        <text class="a2dS" x="572" y="258">severe</text>
+        <text class="a2dS" x="692" y="258">an app password</text>
+
+        <text class="a2dN" x="440" y="292" text-anchor="middle">Hollow Lane's first draft. Constructed: your list will differ</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the row to act on first is likely, severe and "none"</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the five family names down the left.</strong> Hardware; power and heat; the site; logical; people and access. Do not skip one because it feels unlikely: the grid will place it later.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write one realistic event per family.</strong> Specific and boring beats dramatic. "Someone tidies the shared photo folder" is more useful than "hackers".</p>
+        <div class="prompt-box good"><span class="label">★ Two rows, fully written (constructed)</span>Logical | a shared folder deleted, then synced | likely | severe | none
+People and access | the photo app port is open | sometimes | severe | an app password</div>
+      </div>
+      <div class="step">
+        <p><strong>Guess the likelihood: rare, sometimes or likely.</strong> Next to each guess write the assumption behind it in a few words ("four people share one folder"). For hardware, remember the range: fleet rates run from about half a percent to about nine percent a year depending on the model.</p>
+      </div>
+      <div class="step">
+        <p><strong>Name the damage: minor, painful or severe.</strong> Say what is lost, not how it feels. "Twelve years of photos" is a damage; "a nightmare" is not.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the defence you have today, and accept "none".</strong> A "none" written down is a finding. A blank is a family you have not looked at yet. Circle the row that is likely, severe and "none": that is your first project, and session 3 starts there.</p>
+        <div class="prompt-box good"><span class="label">★ Ask any AI to challenge your list</span>Here is the threat list for a small home server (a mini PC running a photo library, a notes app and a media library for a family of four). Columns: family | event | likelihood | damage | defence today.
+
+[paste your five rows]
+
+Challenge it. For each row:
+1. Is the event realistic and specific, or vague?
+2. Does my likelihood guess look too high or too low, and what assumption would change it?
+3. Does my "defence today" actually cover this family, or a different one? (For example, a mirror drive does not cover a bad delete.)
+Then name one realistic event I missed entirely. Do not recommend products. Only critique the list.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The list that defends one family</span>Risk: drive dies
+Plan: buy a second drive
+(no families, no likelihoods, no damage, no gaps)</div>
+
+    <div class="callout tip">
+      <p><strong>Name the family before you buy the fix.</strong> Every purchase in the next four sessions (a disk, a cloud bucket, a UPS, a private network) defends some families and not others. A threat list on one page lets you say, before paying, which row each one answers.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Finish the threat list</strong> for all five families, with an assumption written next to every likelihood guess.</li>
+      <li><strong>Place your events on the three-by-three grid</strong> and mark the top-right cells. Write one sentence on what surprised you.</li>
+      <li><strong>Find out what your sync app does with a delete.</strong> Read its own help page: does a delete on one device remove the file everywhere, and is there a recycle bin or version history, for how long?</li>
+      <li><strong>Ask one other member of the household</strong> to guess the likeliest bad day for the box, without showing them your list. Compare answers: a disagreement is an assumption worth writing down.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Why is a RAID mirror not a backup?</p>
+      <button class="qopt" type="button">A · Because mirrored drives fail more often than single drives</button>
+      <button class="qopt" type="button">B · Because it copies every change to both drives at once, so a delete or ransomware lands on both</button>
+      <button class="qopt" type="button">C · Because RAID only works with hard drives, not SSDs</button>
+      <button class="qopt" type="button">D · Because it is too slow to keep up with daily use</button>
+      <p class="qwhy">A mirror is built to keep two drives identical, which is ideal when one drive dies and useless when the data itself goes wrong. It covers family 1 and lets the other four pass straight through.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · For a typical household running one box, which event usually sits in the likely and severe corner of the grid?</p>
+      <button class="qopt" type="button">A · The main drive failing, since drives fail steadily more with age</button>
+      <button class="qopt" type="button">B · A house fire</button>
+      <button class="qopt" type="button">C · A power blip that reboots the box</button>
+      <button class="qopt" type="button">D · A person deleting the wrong shared folder, which the sync app then removes everywhere</button>
+      <p class="qwhy">Fleet data puts a drive's yearly failure in the low single percents, with a wide range by model, and modern drives fail fairly evenly before a late spike rather than climbing steadily. A wrong delete in a shared folder needs no broken part, so for most households it happens far more often.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Why does a sync app spread an accidental delete to every device?</p>
+      <button class="qopt" type="button">A · Its job is to make every device match, so a delete is just another change to copy</button>
+      <button class="qopt" type="button">B · It has a bug that treats deletes differently from edits</button>
+      <button class="qopt" type="button">C · The deleted file was infected and the app quarantined it</button>
+      <button class="qopt" type="button">D · Deletes only spread when the router port is open</button>
+      <p class="qwhy">Nothing failed: the sync app did exactly what it was built to do. That is why logical failures need a versioned copy that remembers yesterday, not just another synced device.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Fleet HDD failure rate 1.36% in 2025, down from 1.55% in 2024</span><span class="note">Backblaze, Drive Stats for 2025 (2026-02-12)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Model range 0.55% to 9.33%; above 6.95% flagged as outliers</span><span class="note">Backblaze, Drive Stats for Q2 2026 (2026-09-29)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Modern drives fail fairly evenly, then spike late; 2025 peak 4.25% at about 10 years</span><span class="note">Backblaze, Are hard drives getting better? Let's revisit the bathtub curve (2025-10-15)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Five failure families, the defence mapping, RAID as uptime rather than backup</span><span class="note">Practitioner norm, framed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane, its grid placements and its threat list</span><span class="note">Constructed for teaching; your numbers will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Five families</b><span>Hardware, power and heat, the site, logical, people and access.</span></div>
+      <div class="cheat-item"><b>Drive failure, honestly</b><span>Fleet 1.36% a year in 2025; models range 0.55% to 9.33%.</span></div>
+      <div class="cheat-item"><b>Age</b><span>Even rate for most of a drive's life, then a late spike. Not a steady climb.</span></div>
+      <div class="cheat-item"><b>The likeliest bad day</b><span>A wrong delete that the sync app copies everywhere.</span></div>
+      <div class="cheat-item"><b>RAID</b><span>Uptime for family 1. Copies deletes to both drives. Not a backup.</span></div>
+      <div class="cheat-item"><b>Before you buy</b><span>Which family does this defend, and which ones walk straight past it?</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Your threat list ends with a circled row and the word "none". Session 3 answers it: the 3-2-1 rule in plain words, the difference between a mirror and a backup, how far back you need to go and how fast you need to be back, and why a backup only counts once a restore has proved it.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 2 of 6 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-rent-or-own.html">← Prev: Rent or own?</a> &nbsp;·&nbsp; <a href="a3-backups-and-restores.html">Next: Backups are a promise, restores are proof →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

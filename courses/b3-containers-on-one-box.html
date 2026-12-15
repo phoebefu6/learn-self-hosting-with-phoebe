@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 3 of 8. Run the family's apps with Docker Compose on one box: one compose.yaml per app with a pinned version, ports bound to 127.0.0.1, every app's data in one folder under /srv/apps, restart unless-stopped, and an update you can roll back. Practice path: a local virtual machine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Containers on one box - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 3 of 8. One file per app, data you can find, updates you can undo. Compose on one small Linux box, with nothing published past the box itself.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b3-containers-on-one-box.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Containers on one box - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 3 of 8. One file per app, data you can find, updates you can undo.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 3 · Containers on one box - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 3 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 3 of 8</div>
+    <h1>Containers <span class="accent">on one box</span></h1>
+    <p class="sub">The box is locked and it keeps services running. Tonight it gets its first real app. Each app lives in its own folder with one short file that says exactly what runs, which version, who can reach it and where its data sits on disk. The containers become disposable; the data folder becomes the one thing that matters. No box yet? A local virtual machine runs every command on this page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Building</span>
+      <span class="chip audience">Builders who finished sessions 1 and 2</span>
+      <span class="chip audience">A Debian-family box or a local VM</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Compose, data, updates</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the notes app</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 locked the box and session 2 taught it to restart what it runs. Now the box earns its place under the TV: a notes app tonight, with a folder ready for the photo library. Containers make that clean, because an app and everything it needs arrive as one package you can delete and recreate in seconds. The catch is that a container is easy to throw away, and so is anything you left inside it. Tonight's whole craft is keeping the throwaway part and the precious part apart.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Docker Engine installed from Docker's own repository; a <code>/srv/apps</code> folder with one subfolder per app; a running notes app defined in a <code>compose.yaml</code> with a pinned version, a port that only the box itself can reach, and its data in <code>/srv/apps/notes/data</code>; a written-down version log so any update can be undone; and five checks that prove it all came back after a reboot.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers why Compose, installing Docker Engine and the anatomy of compose.yaml</span>
+      <h2>One file per app, declared not remembered</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">You can start a container with one long <code>docker run</code> command. Six months later nobody remembers that command, and the shell history that held it is gone. Compose swaps the command for a file: the app's whole setup is written down in <code>compose.yaml</code>, sitting in the app's own folder, and <code>docker compose up -d</code> turns the file into a running container every time, the same way.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A compose.yaml for the notes app, each field mapped to what it controls. services and notes: one service becomes one container, and its name is what compose ps, logs and restart use. image with a pinned tag: which software runs, and exactly which version; never latest. ports bound to 127.0.0.1: who can reach the app; 127.0.0.1 means only the box itself, while leaving the address out means every network interface. volumes ./data: where the data lives on the box's disk, mounted into the container. restart unless-stopped: what happens after a crash or a reboot; the app comes back unless you stopped it yourself.">
+        <defs>
+          <filter id="b3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b3aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b3aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b3aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b3aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b3aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="320" height="250" rx="10" transform="rotate(-0.4 190 175)" fill="#EEF7F0"/>
+          <rect x="470" y="75" width="380" height="38" rx="6" transform="rotate(0.4 660 94)" fill="#FFFFFF"/>
+          <rect x="470" y="127" width="380" height="38" rx="6" transform="rotate(-0.3 660 146)" fill="#00731D" stroke="#004D13"/>
+          <rect x="470" y="171" width="380" height="38" rx="6" transform="rotate(0.3 660 190)" fill="#FFFFFF"/>
+          <rect x="470" y="215" width="380" height="38" rx="6" transform="rotate(-0.3 660 234)" fill="#FFFFFF"/>
+          <rect x="470" y="259" width="380" height="38" rx="6" transform="rotate(0.4 660 278)" fill="#FFFFFF"/>
+          <path d="M354 94 L464 94" marker-end="url(#b3aAr)"/>
+          <path d="M354 146 L464 146" marker-end="url(#b3aAr)"/>
+          <path d="M354 190 L464 190" marker-end="url(#b3aAr)"/>
+          <path d="M354 234 L464 234" marker-end="url(#b3aAr)"/>
+          <path d="M354 278 L464 278" marker-end="url(#b3aAr)"/>
+        </g>
+
+        <text class="b3aA" x="30" y="38">/srv/apps/notes/compose.yaml</text>
+        <text class="b3aA" x="470" y="38">WHAT EACH FIELD CONTROLS</text>
+
+        <text class="b3aL" x="50" y="82">services:</text>
+        <text class="b3aL" x="66" y="106">notes:</text>
+        <text class="b3aL" x="82" y="150">image: notes-image:X.Y.Z</text>
+        <text class="b3aL" x="82" y="194">ports: 127.0.0.1:8081:APP_PORT</text>
+        <text class="b3aL" x="82" y="238">volumes: ./data:/APP_DATA</text>
+        <text class="b3aL" x="82" y="282">restart: unless-stopped</text>
+
+        <text class="b3aL" x="484" y="91">one service = one container</text>
+        <text class="b3aS" x="484" y="106">the name compose ps, logs and restart use</text>
+        <text class="b3aW" x="484" y="143">which software, exactly which version</text>
+        <text class="b3aW" x="484" y="158">a pinned tag, never latest</text>
+        <text class="b3aL" x="484" y="187">who can reach it</text>
+        <text class="b3aS" x="484" y="202">127.0.0.1 = only this box; no address = every interface</text>
+        <text class="b3aL" x="484" y="231">where the data lives on disk</text>
+        <text class="b3aS" x="484" y="246">./data on the box, mounted into the container</text>
+        <text class="b3aL" x="484" y="275">what happens after a crash or reboot</text>
+        <text class="b3aS" x="484" y="290">back up, unless you stopped it yourself</text>
+
+        <text class="b3aN" x="30" y="326">One file per app: what runs is written down, not remembered from a command typed months ago.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five fields answer five questions: what runs, which version, who can reach it, where its data lives, and what happens after a crash</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Install Docker Engine from Docker's own repository<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Debian and Ubuntu both ship a Docker package of their own, often older and sometimes without the Compose plugin. Install Docker Engine from Docker's own apt repository instead, so <code>docker compose</code> (with a space) is there and updates arrive from the people who make it.</p>
+        <p>Follow docs.docker.com for your distribution: the page "Install Docker Engine on Debian" (or Ubuntu, or the Raspberry Pi OS notes) walks through adding the repository key, adding the repository, and installing the engine and the Compose plugin. Read it on the day rather than copying commands from anywhere else, including here: key paths and package names change between releases. The page ends with a <code>hello-world</code> test; run it.</p>
+        <p>Raspberry Pi OS users: check whether your image is 64-bit, since that decides which of Docker's instructions apply. The page says which.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The five fields, field by field<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Field</th><th>What it says</th><th>The habit</th></tr>
+          <tr><td><code>services:</code></td><td>The list of containers this file runs; each key under it is one service</td><td>One app per folder, one folder per <code>compose.yaml</code></td></tr>
+          <tr><td><code>image:</code></td><td>Which image to run, as <code>name:tag</code></td><td>Always a pinned version tag; the <code>latest</code> tag moves whenever the project publishes</td></tr>
+          <tr><td><code>ports:</code></td><td>Which port on the box forwards to which port in the container</td><td>Always write the address first: <code>"127.0.0.1:8081:APP_PORT"</code></td></tr>
+          <tr><td><code>volumes:</code></td><td>Which folder on the box appears inside the container</td><td><code>./data</code>, beside the compose file; Part 2 explains why</td></tr>
+          <tr><td><code>restart:</code></td><td>What Docker does when the container stops or the box reboots</td><td><code>unless-stopped</code>; Part 3 explains the difference from <code>always</code></td></tr>
+        </table>
+        <p>The app's own page tells you the two values only it knows: the port the app listens on inside the container, and the path where it keeps its data. Those are the <code>APP_PORT</code> and <code>APP_DATA</code> placeholders on this page.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where images come from, and where that lesson lives<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Tonight you run images other people built and published. How an image is made, what a Dockerfile is, layers and registries all belong to a different evening: <a href="https://phoebefu6.github.io/learn-docker-containers-with-phoebe/">Learn Docker &amp; Containers with Phoebe</a>. For a home box, two rules are enough: prefer the image the project itself publishes and documents, and read its page for the version list before you pin one.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The command nobody could find.</strong> At Hollow Lane, the photo app first ran from a long <code>docker run</code> line typed one Saturday from a forum post. When the mini PC needed a new SSD, nobody could say which version it was, which port it used or which folder it wrote to; the line had scrolled out of the shell history months before. The rebuild started with a rule: every app gets a folder and a <code>compose.yaml</code>, and nothing runs that is not written down. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers app data in one folder, bind mounts and named volumes</span>
+      <h2>Data you can find</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A container is meant to be thrown away: updates replace it, <code>docker compose down</code> removes it. Anything the app wrote inside the container goes with it. So every app writes its data to a folder on the box, mounted into the container, and every one of those folders sits under one roof: <code>/srv/apps/&lt;app&gt;/data</code>. Backups in session 5 and restores in session 6 then have exactly one place to look.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The /srv/apps folder on the box. Under it, notes holds compose.yaml, which says what runs, and data, which holds the notes themselves. photos holds a placeholder compose.yaml and an empty data folder until the photo app arrives. On the right, the notes container is disposable: compose down and up recreate it, and it mounts the notes data folder. The photos container arrives on a later evening with the same shape. Named volumes live under /var/lib/docker/volumes: fine, but outside the one folder you back up. Delete a container and nothing is lost; delete a data folder and only a backup brings it back.">
+        <defs>
+          <filter id="b3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b3bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b3bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b3bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b3bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b3bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b3bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="380" height="206" rx="10" transform="rotate(-0.4 220 147)" fill="#EEF7F0"/>
+          <rect x="90" y="136" width="300" height="24" rx="5" transform="rotate(0.4 240 148)" fill="#00731D" stroke="#004D13"/>
+          <rect x="520" y="44" width="330" height="56" rx="8" transform="rotate(0.5 685 72)" fill="#FFFFFF" stroke-dasharray="7 6"/>
+          <rect x="520" y="124" width="330" height="56" rx="8" transform="rotate(-0.4 685 152)" fill="#FFFFFF" stroke-dasharray="7 6"/>
+          <rect x="520" y="204" width="330" height="60" rx="8" transform="rotate(0.4 685 234)" fill="#FFF6DE"/>
+          <path d="M516 76 L396 144" marker-end="url(#b3bAr)"/>
+          <path d="M516 156 L396 220" marker-end="url(#b3bAr)"/>
+        </g>
+
+        <text class="b3bA" x="30" y="32">THE BOX · one roof for every app</text>
+        <text class="b3bL" x="50" y="70">/srv/apps/</text>
+        <text class="b3bL" x="74" y="98">notes/</text>
+        <text class="b3bS" x="98" y="124">compose.yaml   what runs, written down</text>
+        <text class="b3bW" x="98" y="153">data/   the notes themselves</text>
+        <text class="b3bL" x="74" y="180">photos/</text>
+        <text class="b3bS" x="98" y="204">compose.yaml   a placeholder for now</text>
+        <text class="b3bS" x="98" y="228">data/   empty until the photo app arrives</text>
+
+        <text class="b3bA" x="432" y="92">mounts</text>
+        <text class="b3bL" x="534" y="68">notes container</text>
+        <text class="b3bS" x="534" y="88">disposable: down, up, recreated</text>
+        <text class="b3bL" x="534" y="148">photos container, a later evening</text>
+        <text class="b3bS" x="534" y="168">same shape: mounts its own data/</text>
+        <text class="b3bB" x="534" y="228">named volumes: /var/lib/docker/volumes</text>
+        <text class="b3bS" x="534" y="248">fine, but outside the one folder you back up</text>
+
+        <text class="b3bN" x="30" y="292">Delete a container and nothing is lost. Delete data/ and only a backup brings it back (sessions 5 and 6).</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the containers on the right are disposable; the green folder on the left is the family's notes, and it lives on the box's own disk</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Bind mounts under /srv/apps<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A bind mount takes a folder on the box and makes it appear at a path inside the container. In <code>compose.yaml</code> it is one line, <code>./data:/APP_DATA</code>, and because the path starts with <code>./</code> it is relative to the folder holding the compose file. So the app folder carries both the recipe and the data, side by side:</p>
+        <ul>
+          <li><code>/srv/apps/notes/compose.yaml</code>: what runs.</li>
+          <li><code>/srv/apps/notes/data/</code>: what the app wrote. Open it with <code>ls</code> and you see real files.</li>
+          <li><code>/srv/apps/photos/</code>: the same shape, waiting for its app.</li>
+        </ul>
+        <p>A backup of <code>/srv/apps</code> then catches every app's data and every app's recipe in one sweep, and a new app added next year is covered the day its folder appears.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Named volumes: fine, but know where they live<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Compose can also create a named volume, which Docker manages for you. Many app guides use them, and they work well. The cost is visibility: named volumes live under <code>/var/lib/docker/volumes</code>, which you do not normally open, and which a backup pointed at <code>/srv/apps</code> will miss. If an app's guide insists on a named volume, keep it, and write its name and location into the runbook so session 5's backup includes it. Either way, the rule is the same: know where every byte of app data lives.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Never keep the only copy inside a container<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A container's own filesystem is a thin writable layer on top of the image. It survives a restart, which is what makes it dangerous: everything seems fine for weeks. Then an update recreates the container, or someone runs <code>docker compose down</code>, and the layer is gone. If an app has no volume line, assume its data is in that layer. Check with <code>sudo docker compose config</code>: every app that writes anything should show a volume.</p>
+        <p>Some images want the data folder owned by a particular user ID. Their page says which. If the app logs a permission error on its data path, that is the first thing to check.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A week of notes in the wrong place.</strong> During the Hollow Lane rehearsal on the family laptop's virtual machine, the first notes app ran without a volume line. A teenager typed a week of revision notes into it. The rehearsal's next step was an update: pull, recreate, and the notes were gone, because they had only ever lived inside the old container. It was a rehearsal, so the loss was a lesson rather than a crisis, and the real box got <code>./data</code> from its first evening. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers restart policies, updates with rollback, and published ports</span>
+      <h2>Comes back on its own, updates on purpose</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Three habits keep a box of containers boring. A restart policy brings apps back after a crash or a reboot. Updates happen when you choose, by changing a pinned tag, with the old tag written down so you can go back. And no app port is published past the box, because Docker's own firewall rules can step around the ufw wall you built in session 1.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The update and rollback loop in five steps. One: write down the tag running now. Two: change the tag in compose.yaml. Three: docker compose pull. Four: docker compose up -d, which recreates the container. Five: check with ps, logs and by opening the app. If it is broken, put the old tag back in compose.yaml and run up -d again. If it works, write the new tag down; it is now the old one. Caution: some apps change their data on upgrade, so the old version may not read it back. Rolling back the tag is instant; rolling back the data is a restore, so back up first. Never use latest: an unpinned tag updates the day someone pulls, not the day you chose.">
+        <defs>
+          <filter id="b3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b3cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b3cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b3cV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b3cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b3cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b3cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="30" width="150" height="80" rx="8" transform="rotate(-0.6 95 70)" fill="#00731D" stroke="#004D13"/>
+          <rect x="195" y="30" width="150" height="80" rx="8" transform="rotate(0.5 270 70)" fill="#FFFFFF"/>
+          <rect x="370" y="30" width="150" height="80" rx="8" transform="rotate(-0.4 445 70)" fill="#FFFFFF"/>
+          <rect x="545" y="30" width="150" height="80" rx="8" transform="rotate(0.5 620 70)" fill="#FFFFFF"/>
+          <rect x="720" y="30" width="150" height="80" rx="8" transform="rotate(-0.5 795 70)" fill="#EEF7F0"/>
+          <path d="M172 70 L191 70" marker-end="url(#b3cAr)"/>
+          <path d="M347 70 L366 70" marker-end="url(#b3cAr)"/>
+          <path d="M522 70 L541 70" marker-end="url(#b3cAr)"/>
+          <path d="M697 70 L716 70" marker-end="url(#b3cAr)"/>
+          <path d="M795 114 L795 142 L270 142 L270 118" marker-end="url(#b3cAr)"/>
+          <rect x="20" y="178" width="850" height="54" rx="8" transform="rotate(0.2 445 205)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b3cW" x="32" y="54">1</text>
+        <text class="b3cW" x="32" y="76">Write down</text>
+        <text class="b3cW" x="32" y="94">the current tag</text>
+        <text class="b3cV" x="207" y="54">2</text>
+        <text class="b3cL" x="207" y="76">Change the tag</text>
+        <text class="b3cS" x="207" y="94">in compose.yaml</text>
+        <text class="b3cV" x="382" y="54">3</text>
+        <text class="b3cL" x="382" y="76">Pull</text>
+        <text class="b3cS" x="382" y="94">docker compose pull</text>
+        <text class="b3cV" x="557" y="54">4</text>
+        <text class="b3cL" x="557" y="76">Recreate</text>
+        <text class="b3cS" x="557" y="94">docker compose up -d</text>
+        <text class="b3cV" x="732" y="54">5</text>
+        <text class="b3cL" x="732" y="76">Check</text>
+        <text class="b3cS" x="732" y="94">ps, logs, open it</text>
+
+        <text class="b3cB" x="300" y="134">broken? put the old tag back in compose.yaml, then up -d</text>
+        <text class="b3cS" x="300" y="162">works? write the new tag down: it is now the old one</text>
+
+        <text class="b3cB" x="36" y="200">Some apps change their data on upgrade, so the old version may not read it back.</text>
+        <text class="b3cS" x="36" y="220">Rolling back the tag is instant; rolling back the data is a restore. Back up first (session 5).</text>
+
+        <text class="b3cN" x="30" y="256">Never latest: an unpinned tag updates the day someone pulls, not the day you chose.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the green box is the step people skip, and it is the only one that makes the way back a single edit</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>unless-stopped, and why not always<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Docker's documentation describes <code>restart: unless-stopped</code> as like <code>always</code>, except that a container you stopped is not restarted after the Docker daemon restarts. In practice:</p>
+        <ul>
+          <li>The app crashes: both policies bring it back.</li>
+          <li>The box reboots: both bring it back, as long as you had not stopped it.</li>
+          <li>You stopped it on purpose, to fix something, and then the box rebooted: <code>always</code> starts it again behind your back; <code>unless-stopped</code> respects your decision.</li>
+        </ul>
+        <p>Without any restart line, Docker does not restart the container at all, which is how an app quietly stays down after a power cut. <code>docker compose up -d</code> starts everything in the file and hands your terminal back (detached), so you can log out and the app keeps running.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Pinned tags and the version log<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A pinned tag such as <code>notes-image:X.Y.Z</code> means the same software runs until you change one line. The <code>latest</code> tag is a moving label: the next <code>pull</code>, by you or by a script, silently swaps the app for whatever was published that week, with whatever data changes came with it.</p>
+        <p>So updating is four commands' worth of intent: write the current tag in <code>VERSIONS.txt</code> beside the compose file, change the tag, <code>docker compose pull</code>, <code>docker compose up -d</code>. Rolling back is the same loop with the old tag. Read the project's release notes before a big jump; they say when an upgrade changes the data, which is the case where a rollback needs a restore.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Published ports and the ufw wall<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Session 1 built a default-deny firewall with ufw. Docker writes its own packet-filtering rules for the ports a container publishes, and its documentation warns that traffic to a published port can skip the rules ufw manages. A line like <code>"8081:APP_PORT"</code>, with no address, publishes on every network interface the box has, firewall or not.</p>
+        <p>The fix is to never rely on ufw for container ports. Bind each one to <code>127.0.0.1</code>, so only the box itself can connect, or later to the private network interface from session 4. Tonight you reach the app through an SSH tunnel from your laptop; session 4 gives the family a private path. Read Docker's page on packet filtering and firewalls at the source: the mechanism details change between releases. Attacker paths in depth: <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">Learn Cyber Security with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Published means every interface.</strong> Docker's documentation on published ports notes that publishing a container port without an address makes it reachable on all of the host's network interfaces, and its firewall pages explain that Docker's own rules handle that traffic, so a host firewall such as ufw may never see it. Binding to <code>127.0.0.1</code> is the documented way to keep a port on the box. Source: Docker documentation, read 2026-12-14.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Sunday the photo app changed.</strong> Before the rebuild, the Hollow Lane photo app ran on <code>latest</code>. A routine pull one Sunday brought a new major version; it upgraded the library's database on start, and the phones' upload app refused to talk to it until the phones were updated too. There was no old tag written anywhere to go back to. The family now updates one app at a time, on a chosen evening, with the old tag in <code>VERSIONS.txt</code> and a backup taken first. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Stand up the notes app, then prove it five ways</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: run these on the box from sessions 1 and 2. Practice path: the same commands work in a local virtual machine (Debian or Ubuntu Server) or on a spare old laptop. Pick any well-known, lightweight, self-hostable notes app; its project page gives you three things: the image name, the port it listens on, and the path where it keeps data. The names below (<code>homebox</code>, <code>keeper</code>, port <code>8081</code>) are examples. Where output is described, it is the kind you should see, and your output will differ.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks, each with the command to run and what a pass looks like. Container running: sudo docker compose ps shows the notes service as running. Logs clean: sudo docker compose logs --tail 50 shows the app listening and no repeating errors. Bound to the box only: sudo ss -tlnp filtered for 8081 shows 127.0.0.1:8081, never 0.0.0.0:8081. Answers on the box: curl -I http://127.0.0.1:8081 returns an HTTP status line such as 200 or 302. Back after a reboot: after sudo reboot, sudo docker compose ps shows it running again without anyone typing up -d.">
+        <defs>
+          <filter id="b3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b3dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b3dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b3dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b3dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b3dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="30" rx="6" transform="rotate(0.2 440 73)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="820" height="30" rx="6" transform="rotate(-0.2 440 109)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="820" height="30" rx="6" transform="rotate(0.2 440 145)" fill="#FFFFFF"/>
+          <rect x="30" y="166" width="820" height="30" rx="6" transform="rotate(-0.2 440 181)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="820" height="30" rx="6" transform="rotate(0.2 440 217)" fill="#FFFFFF"/>
+          <path d="M216 24 L216 230"/>
+          <path d="M586 24 L586 230"/>
+        </g>
+        <text class="b3dH" x="44" y="41">the check</text>
+        <text class="b3dH" x="230" y="41">run this, in /srv/apps/notes</text>
+        <text class="b3dH" x="600" y="41">a pass looks like</text>
+
+        <text class="b3dL" x="44" y="78">1 container running</text>
+        <text class="b3dS" x="230" y="78">sudo docker compose ps</text>
+        <text class="b3dS" x="600" y="78">the notes service, running</text>
+
+        <text class="b3dL" x="44" y="114">2 logs clean</text>
+        <text class="b3dS" x="230" y="114">sudo docker compose logs --tail 50</text>
+        <text class="b3dS" x="600" y="114">listening, no repeating errors</text>
+
+        <text class="b3dL" x="44" y="150">3 bound to the box</text>
+        <text class="b3dS" x="230" y="150">sudo ss -tlnp | grep 8081</text>
+        <text class="b3dS" x="600" y="150">127.0.0.1:8081, never 0.0.0.0:8081</text>
+
+        <text class="b3dL" x="44" y="186">4 answers on the box</text>
+        <text class="b3dS" x="230" y="186">curl -I http://127.0.0.1:8081</text>
+        <text class="b3dS" x="600" y="186">an HTTP status line, such as 200</text>
+
+        <text class="b3dL" x="44" y="222">5 back after a reboot</text>
+        <text class="b3dS" x="230" y="222">sudo reboot; later: sudo docker compose ps</text>
+        <text class="b3dS" x="600" y="222">running again, nobody typed up -d</text>
+
+        <text class="b3dN" x="30" y="254">Your names, ports and status lines will differ; each check has one right kind of answer, and anything else means stop and fix.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five checks that prove the app runs, stays on the box, and comes back without you</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install Docker Engine.</strong> Follow docs.docker.com for your distribution, using Docker's own apt repository. Then confirm the engine and the Compose plugin both answer.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, after following Docker's install page</span>sudo docker run --rm hello-world     # prints a greeting, then the container is removed
+sudo docker compose version          # prints a version; your output will differ</div>
+      </div>
+      <div class="step">
+        <p><strong>Make one roof for every app.</strong> One folder per app, each with its own <code>data</code> folder. The photos folder is a placeholder until its evening comes.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo mkdir -p /srv/apps/notes/data /srv/apps/photos/data
+echo "Photo app arrives later. Its data goes in ./data." | sudo tee /srv/apps/photos/README.txt
+ls -R /srv/apps</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the notes app's compose.yaml.</strong> Replace the three placeholders from the app's own page: the image name with a pinned tag (pick a current version from the project's own page, never <code>latest</code>), the port the app listens on, and its data path. Keep <code>127.0.0.1</code> in front of the port.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>cd /srv/apps/notes
+sudo tee compose.yaml &lt;&lt;'EOF'
+services:
+  notes:
+    image: NOTES_IMAGE:PINNED_TAG        # pinned: from the project's own page
+    ports:
+      - "127.0.0.1:8081:APP_PORT"        # only the box itself can connect
+    volumes:
+      - ./data:/APP_DATA                 # the app's data path, from its docs
+    restart: unless-stopped
+EOF
+echo "$(date +%F)  notes  NOTES_IMAGE:PINNED_TAG  first install" | sudo tee -a VERSIONS.txt</div>
+      </div>
+      <div class="step">
+        <p><strong>Check the file, then start it.</strong> <code>config</code> prints the file as Compose understands it; a typo shows up here instead of at midnight. <code>up -d</code> pulls the image, creates the container and hands your terminal back.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, in /srv/apps/notes</span>sudo docker compose config     # read it: one service, one volume, 127.0.0.1 on the port
+sudo docker compose up -d
+sudo docker compose ps         # check 1</div>
+      </div>
+      <div class="step">
+        <p><strong>Run checks 2, 3 and 4.</strong> If check 3 shows <code>0.0.0.0</code>, the address is missing from the ports line: fix it and run <code>up -d</code> again. Install <code>curl</code> first if your minimal system lacks it.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo docker compose logs --tail 50      # check 2
+sudo ss -tlnp | grep 8081               # check 3: 127.0.0.1:8081
+sudo apt install -y curl                # only if curl is missing
+curl -I http://127.0.0.1:8081           # check 4: a status line; yours will differ
+ls -la data                             # the app's files, on the box's own disk</div>
+      </div>
+      <div class="step">
+        <p><strong>Open it from your laptop, without opening anything.</strong> An SSH tunnel carries the box's local port to your laptop over the key-only SSH door from session 1. Leave this terminal open while you browse.</p>
+        <div class="prompt-box good"><span class="label">★ On the laptop</span>ssh -L 8081:127.0.0.1:8081 keeper@homebox.local
+# then open http://localhost:8081 in the laptop's browser</div>
+      </div>
+      <div class="step">
+        <p><strong>Reboot and prove it came back.</strong> Write one note in the app first, so you can see it survived as well.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo reboot
+# wait a minute, ssh back in, then:
+cd /srv/apps/notes &amp;&amp; sudo docker compose ps      # check 5: running, nobody typed up -d</div>
+      </div>
+      <div class="step">
+        <p><strong>Optional: let a coding agent read along.</strong> If an AI assistant helps you pick the image and fill the placeholders, keep the decisions with you.</p>
+        <div class="prompt-box good"><span class="label">★ A prompt that keeps you in charge</span>I run Docker Compose on one Debian-family box. Help me fill in a compose.yaml
+for a lightweight self-hosted notes app. Rules: the image tag must be a pinned
+version I confirm on the project's own page (never latest); the port must be
+bound to 127.0.0.1; all data goes to ./data as a bind mount; restart is
+unless-stopped. Tell me where in the project's docs you found the port and the
+data path, so I can check them. Do not suggest opening any port on my router.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>image: notes:latest              # changes whenever someone pulls
+ports: - "8081:APP_PORT"           # every interface; ufw may never see it
+(no volumes line)                  # the notes live inside the container
+"Router: forward 8081 so it works away from home"</div>
+
+    <div class="callout tip">
+      <p><strong>Practice path first?</strong> Do the whole build in the virtual machine, then run <code>sudo docker compose down</code> and <code>up -d</code> on purpose. Your note should still be there, because it lives in <code>./data</code>, not in the container. Then delete the container's data folder on the VM only, and watch the note vanish: that is the feeling session 5's backups exist to prevent.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Reboot the box twice</strong> and run all five checks after each reboot. Every one must pass without you typing <code>up -d</code>.</li>
+      <li><strong>Rehearse an update and a rollback</strong> on the practice VM: copy the data folder aside first (<code>sudo cp -a data data.before-update</code>), change to another published tag, pull, <code>up -d</code>, check; then put the old tag back and <code>up -d</code> again. Note how long each direction took.</li>
+      <li><strong>Find every byte of app data.</strong> Run <code>sudo docker volume ls</code>. Anything listed that is not yours to delete goes into the runbook with its location, so session 5's backup includes it.</li>
+      <li><strong>Add a page to your runbook:</strong> each app, its folder, its port on 127.0.0.1, its current tag and the date you pinned it. No passwords in it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Why pin an image to a version tag instead of using <code>latest</code>?</p>
+      <button class="qopt" type="button">A · Pinned images download faster</button>
+      <button class="qopt" type="button">B · The same software runs until you change one line, and the old tag written down is your way back</button>
+      <button class="qopt" type="button">C · Docker refuses to start an image tagged latest</button>
+      <button class="qopt" type="button">D · A pinned tag makes the app update itself every night</button>
+      <p class="qwhy"><code>latest</code> moves whenever the project publishes, so the next pull can change the app, and its data, on a day you did not choose. A pinned tag makes every update a decision and every rollback a one-line edit.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · Where should the notes app keep its data?</p>
+      <button class="qopt" type="button">A · Inside the container, where the app put it by default</button>
+      <button class="qopt" type="button">B · In the image, so it travels with every update</button>
+      <button class="qopt" type="button">C · Wherever the app's guide says, as long as the app runs</button>
+      <button class="qopt" type="button">D · In /srv/apps/notes/data on the box, bind-mounted into the container, so backups and restores have one place to look</button>
+      <p class="qwhy">The container is disposable; an update or <code>compose down</code> removes it and anything inside it. One known folder per app, under one roof, is what sessions 5 and 6 back up and restore.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · You stopped the notes container to fix something, and then the box rebooted. With <code>restart: unless-stopped</code>, what happens?</p>
+      <button class="qopt" type="button">A · It stays stopped, because you stopped it; with <code>always</code> it would have started again</button>
+      <button class="qopt" type="button">B · It starts again, exactly as with <code>always</code></button>
+      <button class="qopt" type="button">C · Docker deletes it, since it was stopped</button>
+      <button class="qopt" type="button">D · It starts, but only after a manual <code>docker compose pull</code></button>
+      <p class="qwhy">Docker documents <code>unless-stopped</code> as like <code>always</code>, except that a container you stopped is not restarted after the daemon restarts. Crashes and ordinary reboots still bring it back.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">restart: unless-stopped versus always, and docker compose up -d running detached</span><span class="note">Docker documentation, read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Published ports on every interface, Docker's own firewall rules and the ufw bypass, binding to 127.0.0.1</span><span class="note">Docker documentation on published ports and packet filtering: read at source on the day; mechanism details change between releases</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Installing Docker Engine from Docker's apt repository, compose.yaml fields, bind mounts and named volumes</span><span class="note">Docker documentation for your distribution: read at source on the day; key paths and package names change</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Hollow Lane household: the lost docker run line, the rehearsal notes, the Sunday update</span><span class="note">Constructed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The five-check table, example names, port 8081 and placeholder image</span><span class="note">Constructed for teaching; your output will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>One file per app</b><span>/srv/apps/&lt;app&gt;/compose.yaml. If it is not in the file, it is not running.</span></div>
+      <div class="cheat-item"><b>Pin the tag</b><span>image: name:version from the project's page. Never latest. Log it in VERSIONS.txt.</span></div>
+      <div class="cheat-item"><b>Bind to the box</b><span>ports: "127.0.0.1:HOST:APP". No address means every interface, past ufw.</span></div>
+      <div class="cheat-item"><b>Data you can find</b><span>volumes: ./data:/APP_DATA. Never the only copy inside a container.</span></div>
+      <div class="cheat-item"><b>Comes back</b><span>restart: unless-stopped. Like always, but a container you stopped stays stopped.</span></div>
+      <div class="cheat-item"><b>Update, undo</b><span>Write the old tag, change it, pull, up -d, check. Broken? Old tag back, up -d.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The notes app answers only on the box itself, and that is on purpose. Session 4 gives the family's phones and laptops a private way in from anywhere, with every router port closed: a private mesh network, a name for the box, and a check from a phone off the home Wi-Fi.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 3 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b2-services-that-stay-up.html">← Prev: Services that stay up</a> &nbsp;·&nbsp; <a href="b4-private-access.html">Next: Private access →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

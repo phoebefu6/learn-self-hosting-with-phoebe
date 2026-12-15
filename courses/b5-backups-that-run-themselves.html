@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 5 of 8. Backups that run themselves: restic to a USB disk and to an S3-compatible bucket, a password kept outside both, a database dump before every backup, keep rules and pruning, and a nightly systemd timer that ends with a check that actually reads the data.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Backups that run themselves - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 5 of 8. Two encrypted restic repositories, one nightly timer, keep rules, and a check that reads real data. The 3-2-1 rule made real on a home box.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b5-backups-that-run-themselves.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backups that run themselves - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 5 of 8. Two repositories, one timer, and a check that reads the data back.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 5 · Backups that run themselves - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 5 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 5 of 8</div>
+    <h1>Backups that <span class="accent">run themselves</span></h1>
+    <p class="sub">The box is locked, its services restart themselves, its apps live in one folder and the family reaches them privately. It still holds exactly one copy of everything. Tonight that changes: restic writes encrypted, versioned snapshots to a USB disk in the house and to a bucket somewhere else, a timer runs the whole chain at three in the morning, keep rules stop the history growing forever, and a weekly check reads real data back instead of trusting a green tick.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Stretch</span>
+      <span class="chip audience">Builders, comfortable in a terminal</span>
+      <span class="chip audience">Debian-family Linux box or a local VM</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Repositories, keep rules, the timer</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the nightly chain</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Leader session 3, <a href="a3-backups-and-restores.html">"Backups are a promise, restores are proof"</a>, set the rule: three copies of anything important, on two different kinds of media, one of them offsite. Tonight is that rule made real on the box from sessions 1 to 4. The live data on the SSD is copy one. A USB disk in the house is copy two, a second medium that restores fast. An S3-compatible bucket is copy three, the one that survives the house. All three are only worth something if they keep history, so a bad delete on Monday can be undone on Thursday, and if something checks them without you remembering to. Session 6 proves they restore; session 7 scores the whole setup on the restore-odds bench.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Two initialised restic repositories (USB and bucket) holding a first tagged snapshot of <code>/srv/apps</code> and <code>/etc</code>; a backup script that dumps the database first; a systemd service and timer that run it at 03:00 every night and catch up after a power cut; a dry run of your keep rules; one check that read part of the data back; and the repository password stored in two places offline, never in the repo and never in a prompt. Practice path: a local virtual machine with a second virtual disk standing in for the USB.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the restic repository</span>
+      <h2>Two repositories, one password outside both</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">restic writes your files into a repository: a folder of encrypted, deduplicated chunks plus a list of snapshots, each one a complete picture of the paths at one moment. The same tool writes to a local path or to any S3-compatible storage, so the USB disk and the offsite bucket are two repositories driven by identical commands. The one thing neither repository holds is the key to open it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Data flow for the nightly backup. The source is /srv/apps plus /etc plus database dumps. restic v0.20.0 encrypts with AES-256 in counter mode, authenticates with Poly1305-AES and deduplicates by content-defined chunking. It writes to two repositories: repository 1 on a USB disk in the same house, fast to restore but lost in a fire or theft; repository 2 in an S3-compatible bucket offsite, which survives the house but is slower to restore. Below, the password lives outside both repositories in three places: a password manager, a root-only file at /root/.restic-pass with mode 600 that restic reads through RESTIC_PASSWORD_FILE, and a sealed paper copy offsite. Lose the password and both repositories are irrecoverable.">
+        <defs>
+          <filter id="b5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b5aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b5aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b5aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b5aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b5aA" x="30" y="22">WHAT YOU PROTECT</text>
+        <text class="b5aA" x="560" y="22">ENCRYPTED REPOSITORIES</text>
+
+        <g filter="url(#b5aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="65" width="190" height="90" rx="8" transform="rotate(-0.5 125 110)" fill="#FFFFFF"/>
+          <path d="M224 110 L264 110" marker-end="url(#b5aAr)"/>
+          <rect x="270" y="65" width="200" height="90" rx="8" transform="rotate(0.4 370 110)" fill="#00731D" stroke="#004D13"/>
+          <path d="M474 98 C 510 90, 520 70, 554 66" marker-end="url(#b5aAr)"/>
+          <path d="M474 122 C 510 130, 520 150, 554 154" marker-end="url(#b5aAr)"/>
+          <rect x="560" y="30" width="290" height="70" rx="8" transform="rotate(-0.4 705 65)" fill="#FFFFFF"/>
+          <rect x="560" y="120" width="290" height="70" rx="8" transform="rotate(0.4 705 155)" fill="#EEF7F0"/>
+          <rect x="30" y="222" width="820" height="76" rx="10" transform="rotate(-0.2 440 260)" fill="#FFF6DE"/>
+          <rect x="50" y="252" width="250" height="34" rx="6" transform="rotate(0.5 175 269)" fill="#FFFFFF"/>
+          <rect x="315" y="252" width="250" height="34" rx="6" transform="rotate(-0.5 440 269)" fill="#FFFFFF"/>
+          <rect x="580" y="252" width="250" height="34" rx="6" transform="rotate(0.4 705 269)" fill="#FFFFFF"/>
+          <path d="M440 250 L440 160" stroke-dasharray="5 5" marker-end="url(#b5aAr)"/>
+        </g>
+
+        <text class="b5aL" x="44" y="90">/srv/apps</text>
+        <text class="b5aS" x="44" y="108">app data, compose files</text>
+        <text class="b5aS" x="44" y="124">+ /etc</text>
+        <text class="b5aS" x="44" y="140">+ database dumps</text>
+
+        <text class="b5aW" x="284" y="90">restic v0.20.0</text>
+        <text class="b5aW" x="284" y="110">encrypt + authenticate</text>
+        <text class="b5aW" x="284" y="130">dedupe by chunk</text>
+
+        <text class="b5aL" x="574" y="54">Repository 1: USB disk</text>
+        <text class="b5aS" x="574" y="72">same house: fast to restore</text>
+        <text class="b5aS" x="574" y="88">lost in a fire or a theft</text>
+
+        <text class="b5aL" x="574" y="144">Repository 2: S3-compatible bucket</text>
+        <text class="b5aS" x="574" y="162">offsite: survives the house</text>
+        <text class="b5aS" x="574" y="178">slower to restore</text>
+
+        <text class="b5aS" x="450" y="210">read through RESTIC_PASSWORD_FILE</text>
+
+        <text class="b5aB" x="50" y="242">THE PASSWORD LIVES OUTSIDE BOTH REPOSITORIES</text>
+        <text class="b5aL" x="64" y="274">Password manager</text>
+        <text class="b5aL" x="329" y="274">/root/.restic-pass, mode 600</text>
+        <text class="b5aL" x="594" y="274">Sealed paper copy, offsite</text>
+
+        <text class="b5aN" x="30" y="320">Lose the password and both repositories are irrecoverable: restic has no reset.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two repositories give you two places to restore from; the password is the single thing that can make both useless, so it lives in three places, none of them a repository</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What restic actually does with your files<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>restic init</code> creates an empty repository at a path or a bucket address. Every <code>restic backup</code> after that cuts your files into chunks at boundaries chosen by their content (content-defined chunking), so a file that changed in one place adds only the changed chunks. Unchanged files cost almost nothing. That is why a nightly snapshot of the whole of <code>/srv/apps</code> is affordable: night two stores only what changed since night one.</p>
+        <p>Everything in the repository is encrypted with AES-256 in counter mode and authenticated with Poly1305-AES, according to the restic documentation. In practice that means the bucket provider holds noise, and a tampered chunk is detected rather than silently restored. The version current when this page was written is v0.20.0, released 2026-11-19; check the release page before you install, because flags change between versions.</p>
+        <p>The documentation is blunt about the trade: "Losing your password means that your data is irrecoverably lost." There is no reset and no support desk. Encryption you cannot open is the same as no backup.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Where the password and the bucket keys live<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Generate the repository password in your password manager. Then make one sealed paper copy and store it away from the house, which is exactly the envelope leader session 6, <a href="a6-the-handover-runbook.html">"The handover runbook"</a>, asks for. On the box, restic reads it from <code>/root/.restic-pass</code>, owned by root with mode 600, through the <code>RESTIC_PASSWORD_FILE</code> variable, so the password never appears on a command line or in shell history.</p>
+        <p>The bucket's access key and secret go in a second root-only file, <code>/root/.restic-s3.env</code>, read by the systemd service. Neither file goes into the <code>/srv/apps</code> repository you version, a compose file, the runbook, a chat with an AI or a screenshot. The runbook says where the password lives, never what it is. For the wider discipline of keeping secrets out of scripts and agent prompts, see <a href="https://phoebefu6.github.io/learn-agent-secrets-access-with-phoebe/">learn-agent-secrets-access</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why two repositories, not one repository copied twice<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>You could back up to the USB disk and then copy that repository to the bucket. It looks tidy and it couples the two copies: a damaged chunk on the USB disk travels to the bucket on the next copy, and if the USB disk dies mid-copy the offsite copy may be half written. Two independent repositories, each written directly from the live data, fail independently. The cost is running <code>restic backup</code> twice a night, which deduplication keeps cheap.</p>
+        <p>Use the same password for both or two different ones; either works if each one lives in the password manager and on the sealed paper. One password is easier to hand over; two limit the damage if one leaks. Write down which you chose.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The mirror becomes a repository.</strong> The USB disk Hollow Lane bought after the deleted photo folder was a mirror: it copied the delete within the hour. Tonight the adult who runs the box wipes it and runs <code>restic init</code> on it, so it holds versions instead of a copy of the present. The bucket comes from a small storage provider with S3-compatible access, and its two keys go straight into the root-only env file. The repository password went into the family password manager first and onto paper second, before a single byte was backed up. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers what to back up and how long</span>
+      <h2>Dump first, back up the rest, keep a sensible history</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The backup set is short: <code>/srv/apps</code> (every app's data and compose file, from builder session 3) and <code>/etc</code> (the system's configuration, including your units). The two decisions that matter are what to do about databases and how much history to keep.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Snapshot history before and after the keep rules. Before: one snapshot every night, all kept, 365 snapshots after a year and growing. The command restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune thins it. After: 12 monthly snapshots reaching a year back, 4 weekly snapshots reaching a month back, and 7 daily snapshots for this week. Up to 23 snapshots stay, fewer when one snapshot satisfies two rules; prune then frees the data only removed snapshots used.">
+        <defs>
+          <filter id="b5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b5bHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="2" opacity=".5"/></pattern>
+          <marker id="b5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b5bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b5bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b5bA" x="40" y="24">BEFORE: ONE SNAPSHOT EVERY NIGHT, ALL KEPT</text>
+
+        <g filter="url(#b5bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="34" width="810" height="30" rx="6" transform="rotate(-0.2 445 49)" fill="url(#b5bHc)"/>
+          <rect x="300" y="40" width="280" height="18" rx="3" fill="#FFFFFF" stroke="none"/>
+          <path d="M700 70 L700 100" marker-end="url(#b5bAr)"/>
+          <rect x="40" y="108" width="390" height="90" rx="8" transform="rotate(0.3 235 153)" fill="#EEF7F0"/>
+          <rect x="450" y="108" width="190" height="90" rx="8" transform="rotate(-0.4 545 153)" fill="#EEF7F0"/>
+          <rect x="660" y="108" width="190" height="90" rx="8" transform="rotate(0.4 755 153)" fill="#EEF7F0"/>
+          <circle cx="70" cy="160" r="7" fill="#00731D"/><circle cx="100" cy="160" r="7" fill="#00731D"/><circle cx="130" cy="160" r="7" fill="#00731D"/><circle cx="160" cy="160" r="7" fill="#00731D"/><circle cx="190" cy="160" r="7" fill="#00731D"/><circle cx="220" cy="160" r="7" fill="#00731D"/><circle cx="250" cy="160" r="7" fill="#00731D"/><circle cx="280" cy="160" r="7" fill="#00731D"/><circle cx="310" cy="160" r="7" fill="#00731D"/><circle cx="340" cy="160" r="7" fill="#00731D"/><circle cx="370" cy="160" r="7" fill="#00731D"/><circle cx="400" cy="160" r="7" fill="#00731D"/>
+          <circle cx="490" cy="160" r="7" fill="#00731D"/><circle cx="530" cy="160" r="7" fill="#00731D"/><circle cx="570" cy="160" r="7" fill="#00731D"/><circle cx="610" cy="160" r="7" fill="#00731D"/>
+          <circle cx="685" cy="160" r="7" fill="#00731D"/><circle cx="710" cy="160" r="7" fill="#00731D"/><circle cx="735" cy="160" r="7" fill="#00731D"/><circle cx="760" cy="160" r="7" fill="#00731D"/><circle cx="785" cy="160" r="7" fill="#00731D"/><circle cx="810" cy="160" r="7" fill="#00731D"/><circle cx="835" cy="160" r="7" fill="#00731D"/>
+          <path d="M40 208 L846 208" marker-end="url(#b5bAr)"/>
+        </g>
+
+        <text class="b5bS" x="314" y="53">365 snapshots after a year, and growing</text>
+        <text class="b5bL" x="40" y="90">forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune</text>
+
+        <text class="b5bL" x="54" y="130">Monthly: keep 12</text>
+        <text class="b5bL" x="464" y="130">Weekly: keep 4</text>
+        <text class="b5bL" x="674" y="130">Daily: keep 7</text>
+        <text class="b5bS" x="54" y="188">one per month, a year back</text>
+        <text class="b5bS" x="464" y="188">a month back, weekly</text>
+        <text class="b5bS" x="674" y="188">every night, this week</text>
+
+        <text class="b5bA" x="40" y="224">a year ago</text>
+        <text class="b5bA" x="850" y="224" text-anchor="end">today</text>
+
+        <text class="b5bN" x="40" y="246">Up to 23 snapshots stay; fewer when one snapshot satisfies two rules. --prune frees unused data.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the keep rules trade fine detail in the past for a bounded repository: every night this week, every week this month, every month this year</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why the database gets dumped before the backup<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A database writes to several files and keeps some of the truth in memory. If restic copies those files while the app is writing, the copy can be a moment that never existed: half of one transaction, all of the next. It may restore and refuse to start, or start and be quietly wrong. A copy of a live database file can be inconsistent; a dump cannot, because the database itself writes a consistent export.</p>
+        <p>So for any app that runs its own database (photo libraries often do), the first step of the nightly chain is a dump into a file inside <code>/srv/apps</code>, and the backup that follows picks the dump up. Use the dump command your app's own backup page names; for a PostgreSQL container it is <code>pg_dump</code>. Then exclude the live database folder, because the dump is the copy you trust. Apps that keep everything in plain files or a small embedded database file are safer stopped for a moment or dumped with their own tool; their documentation says which.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What to leave out<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Exclude what you can get back without a backup: caches, thumbnails an app regenerates, container images (they come back with <code>docker compose pull</code>), and media you can re-download or re-rip. Exclusions go in one file, <code>/root/restic-excludes.txt</code>, one pattern per line, passed with <code>--exclude-file</code>. Every exclusion is a promise that you can rebuild that folder some other way, so write the "other way" next to it in the runbook.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How forget and prune actually work<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>restic forget</code> removes snapshots from the list according to your keep rules; it does not by itself free space. <code>--prune</code> then deletes the chunks that no remaining snapshot points to. The rules combine: <code>--keep-daily 7 --keep-weekly 4 --keep-monthly 12</code> keeps the newest snapshot of each of the last seven days, of each of the last four weeks and of each of the last twelve months. A snapshot that satisfies two rules counts once, so the total stays at 23 or below.</p>
+        <p>Prune is the slowest and most input-output heavy step, and it rewrites the repository, so run it weekly rather than nightly and always preview a new rule with <code>--dry-run</code> first. Choose keep rules from your recovery point decision in leader session 3: if nobody would ever want a photo folder as it was eight months ago, twelve monthlies is generous; if they would, raise it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The photo database and the films.</strong> Reading the photo app's backup page, the adult at Hollow Lane found it runs its own database container and says to dump it rather than copy its folder. The dump went in as step one and the live database folder went into the excludes file. The media library went in too: every film on it can be re-ripped from discs on the shelf, so it is excluded from both repositories, which keeps the bucket to the photos, notes and configuration the family could never get back. The runbook line says exactly that. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers schedule and checks</span>
+      <h2>A timer, a chain, and a check that reads data</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Builder session 2 taught the pattern: a systemd service that does one job, and a timer that starts it. Tonight's job is a short script with five steps in a fixed order, and the timer fires it at 03:00. If any step fails, the chain stops and says so in the journal, where the morning health check from builder session 8 will find it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 346" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The nightly chain. homebox-backup.timer with OnCalendar every day at 03:00 and Persistent=true starts the service. Step 1: dump the database to a file. Step 2: restic backup of /srv/apps and /etc to the USB repository. Step 3: the same paths to the offsite bucket, tagged nightly. Step 4, Sundays only: forget with keep 7 daily, 4 weekly, 12 monthly, and prune. Step 5, Sundays only: check with --read-data-subset=5%. A failure panel: if step 2 fails because the USB disk is unplugged, set -e stops the script and steps 3 to 5 do not run; the unit is marked failed, the error is in journalctl -u homebox-backup.service, and the morning health check from builder session 8 reads it. Persistent=true means a run missed while the box was off happens at next boot.">
+        <defs>
+          <filter id="b5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b5cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b5cV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b5cR { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #991B1B; }
+          .b5cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b5cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="280" y="20" width="320" height="50" rx="8" transform="rotate(-0.4 440 45)" fill="#00731D" stroke="#004D13"/>
+          <path d="M278 46 C 150 46, 106 60, 106 94" marker-end="url(#b5cAr)"/>
+          <rect x="31" y="100" width="150" height="96" rx="8" transform="rotate(-0.5 106 148)" fill="#FFFFFF"/>
+          <rect x="198" y="100" width="150" height="96" rx="8" transform="rotate(0.5 273 148)" fill="#FFFFFF"/>
+          <rect x="365" y="100" width="150" height="96" rx="8" transform="rotate(-0.4 440 148)" fill="#FFFFFF"/>
+          <rect x="532" y="100" width="150" height="96" rx="8" transform="rotate(0.4 607 148)" fill="#EEF7F0"/>
+          <rect x="699" y="100" width="150" height="96" rx="8" transform="rotate(-0.5 774 148)" fill="#EEF7F0"/>
+          <path d="M183 148 L195 148" marker-end="url(#b5cAr)"/>
+          <path d="M350 148 L362 148" marker-end="url(#b5cAr)"/>
+          <path d="M517 148 L529 148" marker-end="url(#b5cAr)"/>
+          <path d="M684 148 L696 148" marker-end="url(#b5cAr)"/>
+          <rect x="31" y="228" width="818" height="86" rx="8" transform="rotate(0.2 440 271)" fill="#FEF2F2" stroke="#991B1B"/>
+          <path d="M273 198 L273 224" stroke="#991B1B" marker-end="url(#b5cAr)"/>
+        </g>
+
+        <text class="b5cW" x="296" y="41">homebox-backup.timer</text>
+        <text class="b5cW" x="296" y="60">OnCalendar=*-*-* 03:00 · Persistent=true</text>
+
+        <text class="b5cV" x="43" y="124">1</text>
+        <text class="b5cL" x="61" y="124">Dump</text>
+        <text class="b5cS" x="43" y="150">database to a file</text>
+        <text class="b5cS" x="43" y="168">inside /srv/apps</text>
+
+        <text class="b5cV" x="210" y="124">2</text>
+        <text class="b5cL" x="228" y="124">Back up: USB</text>
+        <text class="b5cS" x="210" y="150">restic backup</text>
+        <text class="b5cS" x="210" y="168">/srv/apps /etc</text>
+
+        <text class="b5cV" x="377" y="124">3</text>
+        <text class="b5cL" x="395" y="124">Back up: bucket</text>
+        <text class="b5cS" x="377" y="150">same paths, offsite</text>
+        <text class="b5cS" x="377" y="168">--tag nightly</text>
+
+        <text class="b5cV" x="544" y="124">4</text>
+        <text class="b5cL" x="562" y="124">Forget + prune</text>
+        <text class="b5cS" x="544" y="150">Sundays only</text>
+        <text class="b5cS" x="544" y="168">keep 7 / 4 / 12</text>
+
+        <text class="b5cV" x="711" y="124">5</text>
+        <text class="b5cL" x="729" y="124">Check</text>
+        <text class="b5cS" x="711" y="150">--read-data-subset</text>
+        <text class="b5cS" x="711" y="168">=5%, Sundays only</text>
+
+        <text class="b5cR" x="45" y="252">Step 2 fails (USB unplugged): set -e stops the script, so steps 3 to 5 do not run tonight</text>
+        <text class="b5cS" x="45" y="272">The unit is marked failed and the error is in journalctl -u homebox-backup.service</text>
+        <text class="b5cS" x="45" y="292">The morning health check (builder session 8) reads it: you hear about it the next day, not next year</text>
+
+        <text class="b5cN" x="31" y="336">Persistent=true: if the box was off at 03:00, the missed run happens at the next boot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the chain is ordered so a failure stops loudly at the step that broke, instead of finishing green with a stale dump or a skipped copy</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The service, the timer and Persistent=true<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The service is <code>Type=oneshot</code>: it runs the script once and exits. It reads the password file through <code>Environment=RESTIC_PASSWORD_FILE=/root/.restic-pass</code> and the bucket keys through <code>EnvironmentFile=/root/.restic-s3.env</code>, so neither secret is written into the unit or the script. The timer says <code>OnCalendar=*-*-* 03:00</code>, every day at three, and <code>Persistent=true</code>, which the systemd documentation defines as: a run missed while the machine was off is caught up at the next start. A home box gets unplugged for moves, storms and curious teenagers; without that line a missed night is just missing.</p>
+        <p>The script starts with <code>set -eu</code>, so any failed command stops it and the service is marked failed. <code>journalctl -u homebox-backup.service</code> shows what happened. Builder session 8 builds the morning health check that reads that state for you.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why check needs --read-data-subset<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>restic check</code> on its own verifies the repository's structure: the snapshot list, the index, which chunks should exist. It does not read the pack files that hold your actual data. A disk sector that rotted under a photo would pass. <code>--read-data-subset=5%</code> downloads and verifies a slice of the real data on every run, a different slice each time, so over weeks the whole repository gets read. The 5% is a starting choice, not a rule: it trades bucket download time against how quickly the whole repository is covered. A check is still not a restore; session 6 does that part.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Stop at the first failure, or carry on?<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>With <code>set -e</code>, an unplugged USB disk also stops the offsite backup that night. That is a deliberate trade: one loud failure that the morning check cannot miss, at the cost of one night of offsite history. The alternative is a script that runs both backups regardless and exits with an error at the end if either failed. It loses less history and is easier to get wrong: a script that "carries on" is one forgotten exit code away from reporting success after a failure. Start with the strict version. Move to the other only once the health check in builder session 8 reliably reads failures.</p>
+        <p>The order inside the chain is not arbitrary either. The dump runs before both backups so both carry the same consistent export. Forget and prune run after the night's backup, so the newest snapshot always exists before old ones are thinned. The check runs last, so it verifies the repository as prune left it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A green check is not a read.</strong> The restic documentation states that <code>check</code> without options verifies the repository structure but does not read the data in the pack files, and that <code>--read-data-subset</code> reads and verifies a chosen share of them. A repository can pass a plain check every week for a year while the chunks under one folder are unreadable. Source: restic documentation (stable), read 2026-12-14; restic v0.20.0.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The week of the move.</strong> Hollow Lane's box spent four nights unplugged while the living room was painted. On the first boot afterwards, the timer ran the backup within a minute because of <code>Persistent=true</code>, and <code>restic snapshots</code> showed a gap of four nights and then a fresh snapshot. The adult wrote the gap into the runbook's log rather than worrying about it: the keep rules expected it. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Two repositories and a nightly chain</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: run these on the box from sessions 1 to 4, with a USB disk mounted at <code>/mnt/usb-backup</code> (mount it by UUID in <code>/etc/fstab</code> with <code>nofail</code>, so a missing disk cannot block boot). Practice path: a local virtual machine (Debian or Ubuntu Server) with a second virtual disk mounted at the same path plays the USB; if you have no bucket yet, a second folder on that disk stands in for step 2, because only the <code>-r</code> value changes. Every capital-letter word is a placeholder for your own value. Your output will differ in names, sizes and times. New to the shell? <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">learn-command-line</a> covers everything used here.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks for tonight, each with what a pass looks like. Two repositories: init succeeded on the USB path and on the bucket address. restic snapshots: one snapshot in each repository, tagged, with tonight's time. systemctl list-timers: homebox-backup.timer listed with its next run at 03:00. restic check --read-data-subset=5%: finishes and reports no errors. The password: in the password manager and on sealed paper, never in the repo or a prompt. Practice path: a local VM with a second virtual disk mounted at /mnt/usb-backup plays the USB.">
+        <defs>
+          <filter id="b5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b5dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b5dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b5dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+        </style>
+
+        <g filter="url(#b5dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="32" rx="6" transform="rotate(-0.2 440 36)" fill="#EEF7F0"/>
+          <rect x="30" y="58" width="820" height="30" rx="6" transform="rotate(0.2 440 73)" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="820" height="30" rx="6" transform="rotate(-0.2 440 109)" fill="#FFFFFF"/>
+          <rect x="30" y="130" width="820" height="30" rx="6" transform="rotate(0.2 440 145)" fill="#FFFFFF"/>
+          <rect x="30" y="166" width="820" height="30" rx="6" transform="rotate(-0.2 440 181)" fill="#FFFFFF"/>
+          <rect x="30" y="202" width="820" height="30" rx="6" transform="rotate(0.2 440 217)" fill="#FFF6DE"/>
+          <path d="M310 24 L310 232"/>
+        </g>
+        <text class="b5dH" x="44" y="41">check</text>
+        <text class="b5dH" x="324" y="41">a pass looks like</text>
+        <text class="b5dL" x="44" y="78">1 · two repositories</text>
+        <text class="b5dS" x="324" y="78">init succeeded on the USB path and on the bucket address</text>
+        <text class="b5dL" x="44" y="114">2 · restic snapshots</text>
+        <text class="b5dS" x="324" y="114">one snapshot in each repository, tagged, with tonight's time</text>
+        <text class="b5dL" x="44" y="150">3 · systemctl list-timers</text>
+        <text class="b5dS" x="324" y="150">homebox-backup.timer listed, next run at 03:00</text>
+        <text class="b5dL" x="44" y="186">4 · check --read-data-subset=5%</text>
+        <text class="b5dS" x="324" y="186">finishes and reports no errors found</text>
+        <text class="b5dL" x="44" y="222">5 · the password, offline</text>
+        <text class="b5dS" x="324" y="222">in the password manager and on sealed paper; never in the repo or a prompt</text>
+        <text class="b5dB" x="30" y="254">Practice path: a local VM with a second virtual disk mounted at /mnt/usb-backup plays the USB.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five checks with one right answer each; check 5 is the one no command can verify, so tick it by hand</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Put the secrets where only root can read them.</strong> Generate the repository password in your password manager first. Then create the two root-only files and type the values in yourself: the password into the first, the two keys from your storage provider into the second (<code>AWS_ACCESS_KEY_ID=</code> and <code>AWS_SECRET_ACCESS_KEY=</code>, one per line). Nothing is pasted into a prompt, a chat or a script.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo apt install -y restic
+restic version                              # compare with the release page
+sudo install -m 600 -o root -g root /dev/null /root/.restic-pass
+sudo nano /root/.restic-pass                # type the password, save, exit
+sudo install -m 600 -o root -g root /dev/null /root/.restic-s3.env
+sudo nano /root/.restic-s3.env              # type the two key lines, save, exit
+sudo ls -l /root/.restic-pass /root/.restic-s3.env   # both: -rw------- root root</div>
+      </div>
+      <div class="step">
+        <p><strong>Initialise both repositories.</strong> Work in a root shell for the next three steps, and leave it with <code>exit</code> when you are done. The bucket address comes from your provider's S3 settings.</p>
+        <div class="prompt-box good"><span class="label">★ On the box, as root</span>sudo -i
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+set -a; . /root/.restic-s3.env; set +a
+restic -r /mnt/usb-backup/restic init
+restic -r s3:https://S3_ENDPOINT/BUCKET_NAME init</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the excludes, dump the database, take the first backup.</strong> Replace the dump line with the command your app's backup page gives; delete it if no app on the box runs a database. Run the backup against both repositories, then list the snapshots.</p>
+        <div class="prompt-box good"><span class="label">★ Still as root</span>cat &gt; /root/restic-excludes.txt &lt;&lt;'EOF'
+/srv/apps/photos/db
+/srv/apps/media/library
+/srv/apps/*/cache
+EOF
+mkdir -p /srv/apps/photos/dumps
+cd /srv/apps/photos &amp;&amp; docker compose exec -T DB_SERVICE pg_dump -U DB_USER DB_NAME &gt; /srv/apps/photos/dumps/photos.sql
+restic -r /mnt/usb-backup/restic backup /srv/apps /etc --tag first --exclude-file /root/restic-excludes.txt
+restic -r s3:https://S3_ENDPOINT/BUCKET_NAME backup /srv/apps /etc --tag first --exclude-file /root/restic-excludes.txt
+restic -r /mnt/usb-backup/restic snapshots
+restic -r s3:https://S3_ENDPOINT/BUCKET_NAME snapshots</div>
+      </div>
+      <div class="step">
+        <p><strong>Preview the keep rules, then run one real check.</strong> With a single snapshot, the dry run should keep everything; the point is to see the rule parse and to read what it would do. Then read 5% of the data back from the USB repository.</p>
+        <div class="prompt-box good"><span class="label">★ Still as root</span>restic -r /mnt/usb-backup/restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --dry-run
+restic -r /mnt/usb-backup/restic check --read-data-subset=5%
+exit</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the nightly script.</strong> Same commands, in the order from Part 3, with the Sunday-only steps at the end.</p>
+        <div class="prompt-box good"><span class="label">★ /usr/local/sbin/homebox-backup.sh (sudo nano, then sudo chmod 700)</span>#!/bin/sh
+set -eu
+USB=/mnt/usb-backup/restic
+BUCKET=s3:https://S3_ENDPOINT/BUCKET_NAME
+EXCL=/root/restic-excludes.txt
+
+# 1. dump the database to a file inside /srv/apps
+cd /srv/apps/photos
+docker compose exec -T DB_SERVICE pg_dump -U DB_USER DB_NAME &gt; /srv/apps/photos/dumps/photos.sql
+
+# 2 and 3. the same paths to both repositories
+restic -r "$USB"    backup /srv/apps /etc --tag nightly --exclude-file "$EXCL"
+restic -r "$BUCKET" backup /srv/apps /etc --tag nightly --exclude-file "$EXCL"
+
+# 4 and 5. Sundays only: thin the history, then read 5% of the data back
+if [ "$(date +%u)" = "7" ]; then
+  for R in "$USB" "$BUCKET"; do
+    restic -r "$R" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+    restic -r "$R" check --read-data-subset=5%
+  done
+fi</div>
+      </div>
+      <div class="step">
+        <p><strong>Add the service and the timer, start the timer, run once by hand.</strong> The manual run proves the chain works under systemd, with its environment, before 03:00 tries it alone.</p>
+        <div class="prompt-box good"><span class="label">★ /etc/systemd/system/homebox-backup.service</span>[Unit]
+Description=Nightly restic backup of /srv/apps and /etc
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=RESTIC_PASSWORD_FILE=/root/.restic-pass
+EnvironmentFile=/root/.restic-s3.env
+ExecStart=/usr/local/sbin/homebox-backup.sh</div>
+        <div class="prompt-box good"><span class="label">★ /etc/systemd/system/homebox-backup.timer</span>[Unit]
+Description=Run the nightly backup at 03:00
+
+[Timer]
+OnCalendar=*-*-* 03:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target</div>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo systemctl daemon-reload
+sudo systemctl enable --now homebox-backup.timer
+systemctl list-timers homebox-backup.timer      # NEXT should show 03:00
+sudo systemctl start homebox-backup.service     # one run now, takes a while
+journalctl -u homebox-backup.service -n 50</div>
+      </div>
+      <div class="step">
+        <p><strong>Tick check 5 by hand, and let an AI review without secrets.</strong> Confirm the password is in the password manager and that the paper copy exists. If you want a second pair of eyes on the script, paste the script and the units, never the two root-only files.</p>
+        <div class="prompt-box good"><span class="label">★ A prompt to any AI assistant</span>Review this restic backup script and its systemd service and timer for a home server.
+Check: the order of steps, what happens if the USB disk is missing, whether a failure
+stops the chain and marks the unit failed, and whether any secret could leak into logs.
+The password and bucket keys live in root-only files that I am not sharing.
+Do not ask me for them. [paste the script and the two unit files]</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that costs you later</span>Password: in compose.yaml, the runbook, or a script under /srv/apps
+Repository: on the same SSD as the live data
+Database: copied as live files while the app writes
+Check: plain restic check every week, never reading data</div>
+
+    <div class="callout tip">
+      <p><strong>Stop at the first failed check.</strong> A repository that will not open tonight, a timer that shows no next run, or a password that exists only on the box are each a ten-minute fix now and an unrecoverable night later. Session 6 restores from what you built tonight, so it has to be right.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Let it run two nights.</strong> Each morning read <code>journalctl -u homebox-backup.service</code> and run <code>restic snapshots</code> on both repositories. Write down the time each run took.</li>
+      <li><strong>Make it fail on purpose.</strong> Unplug the USB disk (or detach the virtual disk), run <code>sudo systemctl start homebox-backup.service</code>, and confirm the unit is marked failed and the journal says why. Plug it back in and run it again.</li>
+      <li><strong>Seal the paper copy</strong> and write in the runbook where the password lives (the password manager entry name, the envelope's location), never the password itself.</li>
+      <li><strong>Audit the backup set.</strong> For every folder under <code>/srv/apps</code>, note: does the app run a database, is a dump step in the script, and which paths are excluded, with how you would get each excluded path back.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Why does the chain dump the photo app's database before restic runs?</p>
+      <button class="qopt" type="button">A · restic cannot read database files at all</button>
+      <button class="qopt" type="button">B · A dump is always smaller, so the bucket costs less</button>
+      <button class="qopt" type="button">C · A copy of a live database file can be inconsistent; a dump is a consistent export the database writes itself</button>
+      <button class="qopt" type="button">D · The dump encrypts the data before restic sees it</button>
+      <p class="qwhy">restic copies whatever bytes are on disk at that moment. While the app writes, those bytes can describe a state that never existed. The dump is the copy you can trust, so the live database folder is excluded.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · What does <code>restic check</code> miss when you run it without <code>--read-data-subset</code>?</p>
+      <button class="qopt" type="button">A · Snapshots older than a week</button>
+      <button class="qopt" type="button">B · The repository index</button>
+      <button class="qopt" type="button">C · Whether the password is correct</button>
+      <button class="qopt" type="button">D · The actual data in the pack files: it checks the structure, not the chunks holding your files</button>
+      <p class="qwhy">A plain check can pass every week while chunks under a folder are unreadable. <code>--read-data-subset=5%</code> reads and verifies a slice of the real data each run, a different slice each time.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · Where should the restic repository password live?</p>
+      <button class="qopt" type="button">A · In the compose file next to the app, so a rebuild finds it</button>
+      <button class="qopt" type="button">B · In the password manager and on a sealed paper copy, with a root-only file on the box that restic reads through RESTIC_PASSWORD_FILE</button>
+      <button class="qopt" type="button">C · Inside the USB repository, so it travels with the backup</button>
+      <button class="qopt" type="button">D · In the runbook, so whoever restores has everything in one place</button>
+      <p class="qwhy">Lose the password and both repositories are irrecoverable. It lives in two places offline, outside every repository, and the box reads it from a file only root can open. The runbook says where it is, never what it is.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">restic init, backup, snapshots, forget with keep rules and --prune, check with --read-data-subset; AES-256 in counter mode with Poly1305-AES; content-defined chunking; the lost-password warning; v0.20.0 (2026-11-19)</span><span class="note">restic documentation (stable), read 2026-12-14; restic v0.20.0</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Timer with OnCalendar= and Persistent=true; journalctl -u for the unit's log</span><span class="note">systemd man pages (freedesktop.org), read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Three copies, two media, one offsite, made real as SSD, USB and bucket</span><span class="note">CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Dump the database before the backup; exclude the live database folder</span><span class="note">Widely held practitioner practice; follow your app's own backup page for the exact command</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane, the homebox names and paths, 03:00, Sunday pruning, the 5% share and the excludes list</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Two repositories</b><span>USB in the house, S3-compatible bucket offsite, each written directly from the live data.</span></div>
+      <div class="cheat-item"><b>Password outside both</b><span>Password manager + sealed paper; root-only file on the box via RESTIC_PASSWORD_FILE.</span></div>
+      <div class="cheat-item"><b>Dump first</b><span>Any app with a database: dump into /srv/apps, exclude the live database folder.</span></div>
+      <div class="cheat-item"><b>Keep rules</b><span>forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune, weekly, previewed with --dry-run.</span></div>
+      <div class="cheat-item"><b>Timer</b><span>OnCalendar=*-*-* 03:00 and Persistent=true; set -eu so a failure stops and shows in the journal.</span></div>
+      <div class="cheat-item"><b>Read the data</b><span>check --read-data-subset=5%; a plain check never reads your files.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Tonight's backups are a promise. Builder session 6 collects the proof: restore one file to a scratch folder, restore one whole service and start it, then rebuild the box on a blank drive, timing each one so the runbook carries real numbers instead of hopes.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 5 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b4-private-access.html">← Prev: Private access</a> &nbsp;·&nbsp; <a href="b6-the-restore-drill.html">Next: The restore drill →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

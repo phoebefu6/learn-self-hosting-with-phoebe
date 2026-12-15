@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 8 of 8. Quiet operations: one morning health check run by a systemd timer, drive health with smartctl, only three alerts worth waking for, update windows, and a yearly rebuild from scratch that proves the runbook.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Quiet operations - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 8 of 8. Five checks every morning, three alerts that page you, everything else on a weekly list, and a yearly rebuild from a blank drive.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b8-quiet-operations.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quiet operations - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 8 of 8. A morning check, three alerts worth waking for, and a yearly rebuild that proves the runbook.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 8 · Quiet operations - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 8 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 8 of 8</div>
+    <h1>Quiet <span class="accent">operations</span></h1>
+    <p class="sub">A box that needs you every evening is a second job. A box you never look at is a slow surprise. Tonight sits between the two: one small script checks five things every morning and writes one short report, only three problems are allowed to wake you, everything else waits for a ten-minute look once a week, and once a year you rebuild the whole box from a blank drive to prove the runbook still works.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Deep end</span>
+      <span class="chip audience">Builders with backups and a drill behind them</span>
+      <span class="chip audience">Debian-family Linux</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Checks, alerts, the year</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the morning check</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Seven sessions built the box: locked down in session 1, services that restart themselves in 2, containers in 3, private access in 4, nightly backups in 5, a timed restore drill in 6, and the restore-odds bench in 7. Everything works. The open question is how it keeps working when the person who built it is busy, away, or simply bored of it. The answer is not more watching. It is less watching, done on purpose: a check that runs whether you remember or not, and a rule for what deserves your attention.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A health-check script with five checks and one report file; a systemd service and timer that run it at 07:00 every day and catch up after a power cut; a drive health reading from <code>smartctl</code>; one deliberately triggered test alert on your phone; and a weekly checklist in a plain text file. Practice path: a local virtual machine, where everything works except a real drive health reading.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers health checks</span>
+      <h2>Five lights, one report, every morning</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The morning check answers one question before you have had coffee: is the box doing its job? It looks at five things, writes one short file, and exits non-zero if anything is red, so systemd itself records the failure. You read the file when you want to; the box does not need you to.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five checks feed one report. One: services active, checked with systemctl is-active. Two: containers running and not unhealthy, checked with docker compose ps. Three: the last restic backup is under 26 hours old, checked with restic snapshots latest 1 in JSON. Four: free disk space above 15 percent, checked with df. Five: the private mesh is up, checked with tailscale status. All five write lines into one report file, /var/log/morning-check.txt. If all are green the script exits 0 and the unit succeeds. If anything is red it exits 1, the unit is marked failed and shows in systemctl --failed. A systemd timer starts it at 07:00 every day and Persistent=true catches up a missed morning.">
+        <defs>
+          <filter id="b8aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="81" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b8aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b8aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b8aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b8aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b8aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b8aA" x="30" y="24">FIVE LIGHTS</text>
+        <text class="b8aA" x="390" y="24">ONE REPORT</text>
+        <text class="b8aA" x="660" y="24">THE RESULT</text>
+
+        <g filter="url(#b8aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="36" width="250" height="40" rx="6" transform="rotate(-0.4 155 56)" fill="#FFFFFF"/>
+          <rect x="30" y="86" width="250" height="40" rx="6" transform="rotate(0.3 155 106)" fill="#FFFFFF"/>
+          <rect x="30" y="136" width="250" height="40" rx="6" transform="rotate(-0.3 155 156)" fill="#FFFFFF"/>
+          <rect x="30" y="186" width="250" height="40" rx="6" transform="rotate(0.4 155 206)" fill="#FFFFFF"/>
+          <rect x="30" y="236" width="250" height="40" rx="6" transform="rotate(-0.3 155 256)" fill="#FFFFFF"/>
+          <circle cx="52" cy="56" r="9" fill="#9FD3AC"/>
+          <circle cx="52" cy="106" r="9" fill="#9FD3AC"/>
+          <circle cx="52" cy="156" r="9" fill="#9FD3AC"/>
+          <circle cx="52" cy="206" r="9" fill="#9FD3AC"/>
+          <circle cx="52" cy="256" r="9" fill="#9FD3AC"/>
+          <path d="M284 56 L384 126" marker-end="url(#b8aAr)"/>
+          <path d="M284 106 L384 140" marker-end="url(#b8aAr)"/>
+          <path d="M284 156 L384 156" marker-end="url(#b8aAr)"/>
+          <path d="M284 206 L384 172" marker-end="url(#b8aAr)"/>
+          <path d="M284 256 L384 186" marker-end="url(#b8aAr)"/>
+          <rect x="390" y="96" width="200" height="120" rx="8" transform="rotate(0.5 490 156)" fill="#00731D" stroke="#004D13"/>
+          <path d="M594 130 L654 84" marker-end="url(#b8aAr)"/>
+          <path d="M594 182 L654 212" marker-end="url(#b8aAr)"/>
+          <rect x="660" y="52" width="200" height="56" rx="6" transform="rotate(-0.5 760 80)" fill="#EEF7F0"/>
+          <rect x="660" y="180" width="200" height="70" rx="6" transform="rotate(0.5 760 215)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b8aL" x="72" y="53">1 services</text>
+        <text class="b8aS" x="72" y="69">systemctl is-active</text>
+        <text class="b8aL" x="72" y="103">2 containers</text>
+        <text class="b8aS" x="72" y="119">docker compose ps -a</text>
+        <text class="b8aL" x="72" y="153">3 last backup</text>
+        <text class="b8aS" x="72" y="169">restic snapshots, under 26 h</text>
+        <text class="b8aL" x="72" y="203">4 disk space</text>
+        <text class="b8aS" x="72" y="219">df, free above 15%</text>
+        <text class="b8aL" x="72" y="253">5 the mesh</text>
+        <text class="b8aS" x="72" y="269">tailscale status</text>
+
+        <text class="b8aW" x="406" y="130">one report file</text>
+        <text class="b8aW" x="406" y="152">/var/log/</text>
+        <text class="b8aW" x="406" y="170">morning-check.txt</text>
+        <text class="b8aW" x="406" y="196">one line per light</text>
+
+        <text class="b8aH" x="674" y="76">all green</text>
+        <text class="b8aS" x="674" y="94">exit 0, unit succeeds</text>
+        <text class="b8aB" x="674" y="204">anything red</text>
+        <text class="b8aS" x="674" y="222">exit 1, unit failed</text>
+        <text class="b8aS" x="674" y="238">shows in systemctl --failed</text>
+
+        <text class="b8aN" x="30" y="298">Started at 07:00 by a systemd timer; Persistent=true catches up a morning the box was switched off.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - five small questions, one file, one exit status: the box reports on itself whether or not you remember to ask</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The five checks and why each one<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <tr><th>Light</th><th>Command</th><th>Red when</th><th>What it catches</th></tr>
+          <tr><td>1 services</td><td><code>systemctl is-active</code></td><td>Docker or the mesh daemon is not active</td><td>A service that gave up after its restart limit (builder session 2)</td></tr>
+          <tr><td>2 containers</td><td><code>docker compose ps -a</code></td><td>Any container not running, or reporting unhealthy</td><td>An app that exited and was not restarted, or one stuck in a bad state</td></tr>
+          <tr><td>3 last backup</td><td><code>restic snapshots --latest 1 --json</code></td><td>The newest snapshot is 26 hours old or more</td><td>A nightly job that failed quietly: an unplugged USB disk, a full bucket</td></tr>
+          <tr><td>4 disk space</td><td><code>df</code></td><td>Free space under 15%</td><td>A photo library or a log that is quietly eating the SSD</td></tr>
+          <tr><td>5 the mesh</td><td><code>tailscale status</code></td><td>The mesh is not running</td><td>Phones away from home that can no longer reach anything</td></tr>
+        </table>
+        <p>Why 26 hours and not 24: the backup runs at 03:00 and the check at 07:00, so a healthy box shows a snapshot about four hours old. Two spare hours absorb a slow night without crying wolf. Every threshold on this page is a constructed starting point; set your own and write it in the runbook.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a script and a timer, not a dashboard<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A monitoring dashboard is one more service to keep up, update and back up, and it only helps when someone opens it. A short bash script has no moving parts beyond the commands it calls. Run by a systemd timer, it gets the same guarantees as the nightly backup from builder session 5: <code>OnCalendar=</code> sets the time, and <code>Persistent=true</code> means a run missed while the box was off is caught up at the next start (systemd man pages, freedesktop.org, read 2026-12-14). Because the script exits non-zero when anything is red, the unit itself shows as failed, and <code>journalctl -u morning-check.service</code> keeps every run's output.</p>
+        <p>If bash itself is new, the scripting basics live in <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">learn-command-line</a>. If you want containers to report their own health properly, add a healthcheck to each image; that belongs to <a href="https://phoebefu6.github.io/learn-docker-containers-with-phoebe/">learn-docker-containers</a>. A container with no healthcheck simply reports running or not, which the script handles.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Nine quiet nights at Hollow Lane.</strong> Before the morning check, the adult who runs the box checked it by opening the photo app on a phone. Photos loaded, so all was well. Meanwhile a teenager had borrowed the USB port for a charger, and the nightly backup had been failing for nine nights. Nothing about the photo app looked different. The first morning report would have said it in one red line on day two. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers alerts worth waking for</span>
+      <h2>Three alerts, and a list for everything else</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">An alert is a promise to act within the day. Make that promise for every restart and update, and within a week you mute the channel, and then the one alert that mattered arrives in silence. So only three things page you: the backup is more than two days old, the disk is nearly full, or a drive reports SMART failure. Each one means data is at risk now. Everything else goes on the weekly list.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eight signals enter a filter that asks: is data at risk, and must I act within a day? Signals: a container restarted, an update installed, the backup is 31 hours old, the backup is over two days old, the disk is 88 percent used, the disk is 97 percent used, a drive says SMART failing, a drive is six years old. Three come out as alerts that page now: backup older than two days, disk nearly full, a drive reporting SMART failure. The rest go to the weekly list: restarts, updates, a backup a day late, a warning count creeping up, and drive age. A note says drive age alone is not an alarm because drives fail fairly evenly and then spike late.">
+        <defs>
+          <filter id="b8bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="83" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b8bHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="b8bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b8bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b8bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b8bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b8bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b8bA" x="30" y="26">SIGNALS IN</text>
+        <text class="b8bA" x="290" y="96">THE FILTER</text>
+        <text class="b8bA" x="520" y="26">OUT</text>
+
+        <g filter="url(#b8bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="38" width="210" height="26" rx="5" transform="rotate(-0.4 135 51)" fill="#FFFFFF"/>
+          <rect x="30" y="70" width="210" height="26" rx="5" transform="rotate(0.4 135 83)" fill="#FFFFFF"/>
+          <rect x="30" y="102" width="210" height="26" rx="5" transform="rotate(-0.3 135 115)" fill="#FFFFFF"/>
+          <rect x="30" y="134" width="210" height="26" rx="5" transform="rotate(0.3 135 147)" fill="#FFFFFF"/>
+          <rect x="30" y="166" width="210" height="26" rx="5" transform="rotate(-0.4 135 179)" fill="#FFFFFF"/>
+          <rect x="30" y="198" width="210" height="26" rx="5" transform="rotate(0.4 135 211)" fill="#FFFFFF"/>
+          <rect x="30" y="230" width="210" height="26" rx="5" transform="rotate(-0.3 135 243)" fill="#FFFFFF"/>
+          <rect x="30" y="262" width="210" height="26" rx="5" transform="rotate(0.3 135 275)" fill="#FFFFFF"/>
+          <path d="M244 51 L286 130"/>
+          <path d="M244 83 L286 140"/>
+          <path d="M244 115 L286 150"/>
+          <path d="M244 147 L286 160"/>
+          <path d="M244 179 L286 170"/>
+          <path d="M244 211 L286 180"/>
+          <path d="M244 243 L286 190"/>
+          <path d="M244 275 L286 200"/>
+          <rect x="290" y="108" width="170" height="112" rx="8" transform="rotate(-0.5 375 164)" fill="url(#b8bHc)"/>
+          <rect x="302" y="124" width="146" height="80" rx="4" fill="#FFFFFF" stroke="none"/>
+          <path d="M464 140 L514 96" marker-end="url(#b8bAr)"/>
+          <path d="M464 190 L514 236" marker-end="url(#b8bAr)"/>
+          <rect x="520" y="40" width="330" height="112" rx="8" transform="rotate(0.4 685 96)" fill="#00731D" stroke="#004D13"/>
+          <rect x="520" y="184" width="330" height="104" rx="8" transform="rotate(-0.4 685 236)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b8bS" x="42" y="55">a container restarted</text>
+        <text class="b8bS" x="42" y="87">an update installed</text>
+        <text class="b8bS" x="42" y="119">backup 31 h old</text>
+        <text class="b8bL" x="42" y="151">backup over 2 days old</text>
+        <text class="b8bS" x="42" y="183">disk 88% used</text>
+        <text class="b8bL" x="42" y="215">disk 97% used</text>
+        <text class="b8bL" x="42" y="247">drive says SMART failing</text>
+        <text class="b8bS" x="42" y="279">drive is 6 years old</text>
+
+        <text class="b8bH" x="312" y="144">Data at risk now?</text>
+        <text class="b8bS" x="312" y="162">Must I act today?</text>
+        <text class="b8bS" x="312" y="180">Both yes: page.</text>
+        <text class="b8bS" x="312" y="196">Else: the list.</text>
+
+        <text class="b8bW" x="538" y="66">3 alerts: page now</text>
+        <text class="b8bW" x="538" y="92">1 backup older than two days</text>
+        <text class="b8bW" x="538" y="114">2 disk nearly full</text>
+        <text class="b8bW" x="538" y="136">3 a drive reports SMART failure</text>
+
+        <text class="b8bB" x="538" y="210">Everything else: the weekly list</text>
+        <text class="b8bS" x="538" y="232">restarts, updates, a backup a day late,</text>
+        <text class="b8bS" x="538" y="250">a SMART warning count creeping up,</text>
+        <text class="b8bS" x="538" y="268">drive age, a slow week of disk growth</text>
+
+        <text class="b8bN" x="30" y="316">Drive age is a weekly-list item: drives fail fairly evenly through most of life, then spike late.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three bold signals page you; five plain ones wait for Sunday, including a drive's age</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Drive health with smartmontools<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Most drives keep their own health record, called SMART. The <code>smartmontools</code> package reads it. Two commands are enough for a home box:</p>
+        <table class="clean">
+          <tr><th>Command</th><th>What it tells you</th></tr>
+          <tr><td><code>sudo smartctl -H /dev/sdX</code></td><td>The drive's own overall verdict: passed, or failing. A failing verdict is one of the three alerts.</td></tr>
+          <tr><td><code>sudo smartctl -a /dev/sdX</code></td><td>Everything: the attribute table, the error log, power-on hours. Read it in the weekly look, not at 3 a.m.</td></tr>
+        </table>
+        <p>Find your device name with <code>lsblk</code>. An NVMe SSD is addressed as <code>/dev/nvme0</code>, and its report looks different from a SATA drive's. Attribute names and what counts as a worrying value also differ by vendor, so compare a drive with its own earlier readings rather than with a number from a forum. A count that grows week after week is worth a weekly-list note and a fresh look at your backups; the overall verdict flipping to failing is the page. Some USB enclosures do not pass SMART through at all; the smartctl manual page explains the device type options for that case.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Push notifications without an alert storm<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Any simple push service you trust will do, as long as it reaches your phone and accepts a plain HTTP request from a script. There is no single standard choice; pick one whose privacy terms you have read, and keep the address or token it gives you in a root-only file, the same way the restic password lives in <code>/root/.restic-pass</code>. Never put it in the script, the runbook text or a prompt to an AI. For the wider discipline, see <a href="https://phoebefu6.github.io/learn-agent-secrets-access-with-phoebe/">learn-agent-secrets-access</a>.</p>
+        <p>Three habits stop a storm. Send at most one message per morning run, listing every alert in it. Send nothing when all is well, so a message always means something. And when an alert fires that turned out not to need action within the day, move that condition to the weekly list instead of tuning the wording. Who receives the page matters too: the household's second adult should get the same three alerts and the runbook page that says what to do, which is the handover from <a href="a6-the-handover-runbook.html">leader session 6</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Drive age is not a countdown.</strong> Backblaze's 2025 look at its fleet found that modern hard drives fail at a fairly even rate through most of their working life and then spike late, with the curve peaking at 4.25% at about ten years. Failure does not climb steadily year by year. So a five-year-old drive that passes its SMART check is not an emergency, and a one-year-old drive can still fail tomorrow: the protection is the tested backup, not the birthday. Backblaze, Are hard drives getting better? Let's revisit the bathtub curve (2025-10-15).</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The muted channel.</strong> Hollow Lane's first alert script messaged both adults every time a container restarted or an update installed. By the end of the first week the second adult had muted it. The cut to three alerts came after a test page went unseen for a full day. Now a message arrives a few times a year, and it gets read. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers update windows and the yearly rebuild</span>
+      <h2>A calendar, not a mood</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Quiet operations run on a calendar. Security updates install themselves every night. App updates wait for a weekend you choose. A test restore happens each month. And once a year you rebuild the box from a blank drive using nothing but the runbook, because that is the only test that proves the runbook is true.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The year as nested rings. Outer ring, daily: the 07:00 morning check. Next, weekly: read the reports. Next, monthly: a test restore. Next, quarterly: app updates. At the centre, yearly: the rebuild. A side panel explains each. Daily at 07:00, automatic: five lights, one report, a page only for the three alerts. Weekly: read the week's reports, systemctl --failed and the weekly list. Monthly: restore one file from each repository, as in builder session 6. Quarterly: backup first, bump pinned tags, then re-run the bench. Yearly: rebuild onto a blank drive from the runbook only and fix what was wrong. Security updates install themselves every night.">
+        <defs>
+          <filter id="b8cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="87" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b8cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b8cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b8cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b8cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b8cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="220" cy="220" r="200" fill="#FFFFFF"/>
+          <circle cx="220" cy="220" r="160" fill="#EEF7F0"/>
+          <circle cx="220" cy="220" r="120" fill="#FFFFFF"/>
+          <circle cx="220" cy="220" r="80" fill="#EEF7F0"/>
+          <circle cx="220" cy="220" r="40" fill="#00731D" stroke="#004D13"/>
+          <rect x="460" y="30" width="390" height="62" rx="6" transform="rotate(-0.4 655 61)" fill="#FFFFFF"/>
+          <rect x="460" y="102" width="390" height="62" rx="6" transform="rotate(0.3 655 133)" fill="#EEF7F0"/>
+          <rect x="460" y="174" width="390" height="62" rx="6" transform="rotate(-0.3 655 205)" fill="#FFFFFF"/>
+          <rect x="460" y="246" width="390" height="62" rx="6" transform="rotate(0.4 655 277)" fill="#EEF7F0"/>
+          <rect x="460" y="318" width="390" height="62" rx="6" transform="rotate(-0.4 655 349)" fill="#FFFFFF" stroke="#004D13"/>
+        </g>
+
+        <text class="b8cL" x="220" y="44" text-anchor="middle">daily</text>
+        <text class="b8cL" x="220" y="84" text-anchor="middle">weekly</text>
+        <text class="b8cL" x="220" y="124" text-anchor="middle">monthly</text>
+        <text class="b8cL" x="220" y="164" text-anchor="middle">quarterly</text>
+        <text class="b8cW" x="220" y="216" text-anchor="middle">yearly</text>
+        <text class="b8cW" x="220" y="232" text-anchor="middle">rebuild</text>
+        <text class="b8cS" x="220" y="284" text-anchor="middle">app updates</text>
+        <text class="b8cS" x="220" y="324" text-anchor="middle">test restore</text>
+        <text class="b8cS" x="220" y="364" text-anchor="middle">read reports</text>
+        <text class="b8cS" x="220" y="404" text-anchor="middle">07:00 check</text>
+
+        <text class="b8cH" x="476" y="56">Daily, 07:00, automatic</text>
+        <text class="b8cS" x="476" y="76">five lights, one report; a page only for three alerts</text>
+        <text class="b8cH" x="476" y="128">Weekly, by hand</text>
+        <text class="b8cS" x="476" y="148">the week's reports, systemctl --failed, the weekly list</text>
+        <text class="b8cH" x="476" y="200">Monthly, test restore</text>
+        <text class="b8cS" x="476" y="220">one file back from each repository (builder session 6)</text>
+        <text class="b8cH" x="476" y="272">Quarterly, app updates</text>
+        <text class="b8cS" x="476" y="292">backup first, bump pinned tags, then re-run the bench</text>
+        <text class="b8cA" x="476" y="344">YEARLY, THE REBUILD</text>
+        <text class="b8cS" x="476" y="364">blank drive, runbook only; fix the runbook where wrong</text>
+
+        <text class="b8cS" x="460" y="402">Every night, on their own: security updates.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the rings get rarer toward the centre, and the rarest one is the only test of the whole system</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two kinds of update, two different rules<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Security updates for the operating system install themselves.</strong> You set that up in <a href="b1-first-login-locked-down.html">builder session 1</a> with the Debian package <code>unattended-upgrades</code> and <code>sudo dpkg-reconfigure unattended-upgrades</code> (Debian wiki, UnattendedUpgrades). Leave it on. A kernel update only takes effect after a reboot, so put a planned reboot into the app-update weekend and watch the morning report the day after.</p>
+        <p><strong>App updates wait for a weekend you choose.</strong> They change how your photo library and notes app behave, sometimes their database format too, so they get the pinned-tag loop from <a href="b3-containers-on-one-box.html">builder session 3</a>, with one step in front: take a fresh backup.</p>
+        <ol>
+          <li>Run the backup now and confirm a new snapshot exists.</li>
+          <li>Read the app's release notes for the versions you are skipping.</li>
+          <li>Change the pinned tag in that app's <code>compose.yaml</code>, then <code>docker compose pull</code> and <code>docker compose up -d</code>.</li>
+          <li>Open the app from a phone and check the thing the family uses most.</li>
+          <li>If it is wrong, put the old tag back; if the data changed shape, restore from step 1.</li>
+        </ol>
+        <p>One app per evening, never all at once, so a problem has one suspect.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The yearly rebuild, and what it proves<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Once a year, put a blank drive in the box (or a spare machine, or a virtual machine) and rebuild everything from scratch using only two documents: the runbook from <a href="a6-the-handover-runbook.html">leader session 6</a> and your drill notes from <a href="b6-the-restore-drill.html">builder session 6</a>. No memory, no shell history, no "I know what I meant". Ideally the second adult reads the steps aloud while you type.</p>
+        <p>The rebuild proves three things no smaller test can: that the runbook is complete, that the backups hold everything needed to come back (not just the photos, but the compose files, <code>/etc</code> and the units), and that the recovery keys in the sealed envelope actually open the repositories. Every place you had to guess is a line the runbook was missing. Fix it the same evening, while the gap is fresh.</p>
+        <p>Then write down the new times and re-run <a href="b7-the-restore-odds-bench.html">the restore-odds bench</a> with them. A rebuild that went faster than last year moves your restore minutes; one that went slower tells you where the next rehearsal belongs.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The step nobody wrote down.</strong> Hollow Lane's first yearly rebuild went smoothly until the phones could not find the box. The runbook restored every app and every file, but it never said to join the new install to the private mesh, because on the original box that had been done on night one and never thought about again. The fix was one line in the runbook. Without the rebuild, the gap would have been found on the worst possible day. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Write the morning check, then make it fire</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Box path: run these on the box you have built across the track (the examples use <code>homebox</code>, apps under <code>/srv/apps</code>, the USB repository at <code>/mnt/usb-backup/restic</code>). Practice path: a local virtual machine (Debian or Ubuntu Server) with Docker and a test restic repository; the drive health line will report that no SMART data is available, which is the expected result on a virtual disk. Your output will differ in names, ages and percentages.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A mock morning report from homebox, 2026-12-15 at 07:00. Seven lines: service docker active, green. Service tailscaled active, green. Containers all running, green. Backup: last snapshot 31 hours ago, red, highlighted. Disk: 71 percent free, green. Mesh: tailscale Running, green. Drive /dev/sda SMART passed, green. A note beside the red line says it is red because it is over 26 hours, so the script exits 1, but it does not page because it is under two days. Constructed example; your output will differ.">
+        <defs>
+          <filter id="b8dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="89" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b8dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b8dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b8dW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b8dA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b8dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b8dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b8dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="20" width="820" height="234" rx="8" transform="rotate(-0.2 440 137)" fill="#FFFFFF"/>
+          <rect x="30" y="20" width="820" height="36" rx="8" transform="rotate(-0.2 440 38)" fill="#00731D" stroke="#004D13"/>
+          <rect x="40" y="145" width="800" height="22" rx="4" transform="rotate(0.2 440 156)" fill="#FFF6DE" stroke="#E0A100"/>
+        </g>
+
+        <text class="b8dW" x="50" y="43">homebox morning check 2026-12-15 07:00</text>
+
+        <text class="b8dA" x="50" y="82">GREEN</text><text class="b8dL" x="130" y="82">service</text><text class="b8dS" x="250" y="82">docker active</text>
+        <text class="b8dA" x="50" y="108">GREEN</text><text class="b8dL" x="130" y="108">service</text><text class="b8dS" x="250" y="108">tailscaled active</text>
+        <text class="b8dA" x="50" y="134">GREEN</text><text class="b8dL" x="130" y="134">containers</text><text class="b8dS" x="250" y="134">all running</text>
+        <text class="b8dB" x="50" y="160">RED</text><text class="b8dL" x="130" y="160">backup</text><text class="b8dS" x="250" y="160">last snapshot 31h ago</text>
+        <text class="b8dA" x="50" y="186">GREEN</text><text class="b8dL" x="130" y="186">disk</text><text class="b8dS" x="250" y="186">/ 71% free</text>
+        <text class="b8dA" x="50" y="212">GREEN</text><text class="b8dL" x="130" y="212">mesh</text><text class="b8dS" x="250" y="212">tailscale Running</text>
+        <text class="b8dA" x="50" y="238">GREEN</text><text class="b8dL" x="130" y="238">drive</text><text class="b8dS" x="250" y="238">/dev/sda SMART passed</text>
+
+        <text class="b8dB" x="520" y="160">red: over 26 h, so the script exits 1</text>
+        <text class="b8dS" x="520" y="190">no page yet: the backup alert waits for 2 days</text>
+
+        <text class="b8dN" x="30" y="278">Constructed example: your output will differ. Exit 1 marks morning-check.service as failed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - red in the report is not the same as a page: one missed night shows here, and only two missed nights wake you</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install the readers.</strong> <code>jq</code> parses the JSON from restic and Tailscale; <code>smartmontools</code> reads drive health.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo apt update
+sudo apt install -y jq smartmontools
+lsblk -d -o NAME,SIZE,MODEL      # find your drive: sda, or nvme0n1 (use /dev/nvme0)</div>
+      </div>
+      <div class="step">
+        <p><strong>Store the push address in a root-only file.</strong> Use the address or token your chosen push service gives you. Type it in the editor yourself; it never goes into the script.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo install -m 600 -o root -g root /dev/null /root/.notify-url
+sudo nano /root/.notify-url       # paste your own service address, save, exit
+sudo ls -l /root/.notify-url      # -rw------- root root</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the script.</strong> Five lights, the drive line, one report file, a history file for the weekly look, a page only for the three alerts, and exit 1 if anything is red. Change <code>DRIVE</code>, <code>REPO</code> and <code>SERVICES</code> to match your box.</p>
+        <div class="prompt-box good"><span class="label">★ sudo nano /usr/local/bin/morning-check.sh</span>#!/usr/bin/env bash
+# Morning check: five lights + drive health, one report, exit 1 if anything is red.
+set -u
+REPORT=/var/log/morning-check.txt
+HISTORY=/var/log/morning-check.history
+SERVICES="docker tailscaled"
+DISK=${DISK:-/}
+FREE_MIN=${FREE_MIN:-15}       # red below this % free
+PAGE_FREE=${PAGE_FREE:-5}      # page below this % free
+REPO=${REPO:-/mnt/usb-backup/restic}
+DRIVE=${DRIVE:-/dev/sda}       # NVMe: /dev/nvme0
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+red=0; page=""
+
+line() { printf '%-6s %-11s %s\n' "$1" "$2" "$3"; if [ "$1" = RED ]; then red=1; fi; }
+
+{
+echo "$(hostname) morning check $(date '+%F %H:%M')"
+
+# 1 services
+for s in $SERVICES; do
+  if systemctl is-active --quiet "$s"; then line GREEN service "$s active"
+  else line RED service "$s not active"; fi
+done
+
+# 2 containers: anything not running, or unhealthy
+bad=$(for f in /srv/apps/*/compose.yaml; do
+  docker compose -f "$f" ps -a --format '{{.Name}} {{.State}} {{.Health}}'
+done | awk '$2 != "running" || $3 == "unhealthy" {print $1}' | xargs)
+if [ -z "$bad" ]; then line GREEN containers "all running"
+else line RED containers "$bad"; fi
+
+# 3 last backup age, in hours
+last=$(restic -r "$REPO" snapshots --latest 1 --json 2&gt;/dev/null | jq -r '.[-1].time // empty' | sed 's/\.[0-9]*//')
+if [ -n "$last" ]; then age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 3600 )); else age=999; fi
+if [ "$age" -lt 26 ]; then line GREEN backup "last snapshot ${age}h ago"
+else line RED backup "last snapshot ${age}h ago"; fi
+if [ "$age" -ge 48 ]; then page="$page backup ${age}h old;"; fi
+
+# 4 disk space
+free=$(( 100 - $(df --output=pcent "$DISK" | tail -1 | tr -dc '0-9') ))
+if [ "$free" -ge "$FREE_MIN" ]; then line GREEN disk "$DISK ${free}% free"
+else line RED disk "$DISK ${free}% free"; fi
+if [ "$free" -lt "$PAGE_FREE" ]; then page="$page disk $DISK ${free}% free;"; fi
+
+# 5 the mesh
+state=$(tailscale status --json 2&gt;/dev/null | jq -r '.BackendState // "unknown"')
+if [ "$state" = Running ]; then line GREEN mesh "tailscale Running"
+else line RED mesh "tailscale $state"; fi
+
+# drive health (SMART): exit-status bit 8 means the drive says it is failing
+smartctl -H "$DRIVE" &gt;/dev/null 2&gt;&amp;1; rc=$?
+if (( rc &amp; 8 )); then line RED drive "$DRIVE SMART failing"; page="$page drive $DRIVE failing;"
+elif (( rc &amp; 3 )); then line GREEN drive "$DRIVE no SMART data (VM or USB?)"
+else line GREEN drive "$DRIVE SMART passed"; fi
+} &gt; "$REPORT" 2&gt;&amp;1
+
+cat "$REPORT" &gt;&gt; "$HISTORY"
+if [ -n "$page" ]; then
+  curl -fsS -m 20 -d "$(hostname):$page" "$(cat /root/.notify-url)" &gt;/dev/null
+fi
+exit "$red"</div>
+        <div class="prompt-box good"><span class="label">★ Then make it executable and run it once by hand</span>sudo chmod 750 /usr/local/bin/morning-check.sh
+sudo /usr/local/bin/morning-check.sh; echo "exit $?"
+cat /var/log/morning-check.txt</div>
+      </div>
+      <div class="step">
+        <p><strong>Read your drive's health.</strong> Run the verdict, then skim the full report once so you know what normal looks like for this drive. Save a copy as the baseline for the weekly look.</p>
+        <div class="prompt-box good"><span class="label">★ On the box</span>sudo smartctl -H /dev/sdX                     # or /dev/nvme0
+sudo smartctl -a /dev/sdX | less
+sudo smartctl -a /dev/sdX | sudo tee /root/smart-baseline-$(date +%F).txt &gt;/dev/null</div>
+      </div>
+      <div class="step">
+        <p><strong>Add the service and the timer.</strong> The service runs the script once; the timer starts it at 07:00 and catches up a missed morning.</p>
+        <div class="prompt-box good"><span class="label">★ /etc/systemd/system/morning-check.service</span>[Unit]
+Description=Morning health check
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/morning-check.sh</div>
+        <div class="prompt-box good"><span class="label">★ /etc/systemd/system/morning-check.timer</span>[Unit]
+Description=Run the morning health check at 07:00
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target</div>
+        <div class="prompt-box good"><span class="label">★ Enable and check</span>sudo systemctl daemon-reload
+sudo systemctl enable --now morning-check.timer
+systemctl list-timers morning-check.timer
+sudo systemctl start morning-check.service
+journalctl -u morning-check.service -n 20</div>
+      </div>
+      <div class="step">
+        <p><strong>Make it fire on purpose.</strong> An alert you have never seen arrive is a guess. Pick one route. Quick route: raise the thresholds for one run. Realistic route: point the disk check at a small scratch disk image and fill it. Either way your phone should get one message.</p>
+        <div class="prompt-box good"><span class="label">★ Quick route: a low bar for one run</span>sudo env FREE_MIN=99 PAGE_FREE=99 /usr/local/bin/morning-check.sh; echo "exit $?"</div>
+        <div class="prompt-box good"><span class="label">★ Realistic route: fill a scratch disk image</span>truncate -s 64M /tmp/scratch.img
+mkfs.ext4 -q /tmp/scratch.img
+sudo mkdir -p /mnt/scratch &amp;&amp; sudo mount -o loop /tmp/scratch.img /mnt/scratch
+sudo dd if=/dev/zero of=/mnt/scratch/fill bs=1M count=55 status=none
+df -h /mnt/scratch
+sudo env DISK=/mnt/scratch /usr/local/bin/morning-check.sh; echo "exit $?"
+sudo umount /mnt/scratch &amp;&amp; rm /tmp/scratch.img</div>
+        <p>Then run the script once more with no overrides and confirm it is quiet again.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the weekly checklist.</strong> A plain text file next to the runbook. Ten minutes, once a week, same day.</p>
+        <div class="prompt-box good"><span class="label">★ sudo nano /root/weekly-look.txt</span>Weekly look (Sunday morning, about 10 minutes)
+[ ] grep RED /var/log/morning-check.history | tail -n 20
+[ ] systemctl --failed
+[ ] sudo smartctl -a /dev/sdX   - compare with the baseline file; note any count that grew
+[ ] df -h /   - how much did free space move this week?
+[ ] restic snapshots: last 7 nights present in both repositories?
+[ ] anything on the weekly list from alerts that did not page?
+Monthly: restore one file from each repository (builder session 6)
+Quarterly: backup first, app updates one per evening, re-run the bench (builder session 7)
+Yearly: rebuild onto a blank drive from the runbook only; fix the runbook</div>
+        <div class="prompt-box good"><span class="label">★ If an AI helps you tidy the checklist</span>Here is my weekly checklist for a home server. Tighten the wording and order,
+keep it under ten minutes, and do not add new tools.
+I will not share passwords, keys or the push address; leave placeholders.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The setup that goes quiet the wrong way</span>Alert on every container restart and every update
+Notify-service token pasted into the script and the runbook
+No test alert ever sent
+"The drive is five years old, replace it now" as the only health rule</div>
+
+    <div class="callout tip">
+      <p><strong>Read the first week of reports.</strong> Thresholds are guesses until they meet your box. If the backup line goes red at 26 hours on nights when the bucket upload is slow, move the threshold and write the reason in the runbook. Do not move the three alerts to make a red line go away.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before you call the box finished</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Read seven morning reports</strong> in a row, then do your first weekly look from the checklist and note how long it took.</li>
+      <li><strong>Send the second adult a test alert</strong> and check they received it, and that the runbook page tells them what to do for each of the three.</li>
+      <li><strong>Put the year in a calendar:</strong> the monthly restore test, four app-update weekends, and one date for the yearly rebuild, with the spare drive or virtual machine you will rebuild onto.</li>
+      <li><strong>Write your thresholds into the runbook</strong>: 26 hours, 15% free, the three alerts, and your own reasons for any number you changed.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 8 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Why do only three things page you?</p>
+      <button class="qopt" type="button">A · Push services limit you to three messages a day</button>
+      <button class="qopt" type="button">B · Each one means data is at risk and needs action within the day; paging for anything less trains you to mute the channel before the one that matters</button>
+      <button class="qopt" type="button">C · Containers never need attention once they are running</button>
+      <button class="qopt" type="button">D · Three is the number systemd timers support</button>
+      <p class="qwhy">An alert is a promise to act today. Backup more than two days old, disk nearly full and a drive reporting SMART failure all threaten data now; restarts and updates can wait for the weekly look.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · What does the yearly rebuild from a blank drive prove that the monthly restore test does not?</p>
+      <button class="qopt" type="button">A · That the newest drive is faster than the old one</button>
+      <button class="qopt" type="button">B · That security updates are installing</button>
+      <button class="qopt" type="button">C · Nothing extra; it repeats the monthly test</button>
+      <button class="qopt" type="button">D · That the whole box comes back from the runbook and the backups alone, and that the recovery keys open the repositories; every guess you had to make is a line the runbook was missing</button>
+      <p class="qwhy">The monthly test proves one file comes back. Only the full rebuild tests the runbook, the configuration in the backups and the sealed keys together, which is what a stranger would need on a bad day.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Your drive is six years old and its SMART verdict says passed. Why is its age alone not an alarm?</p>
+      <button class="qopt" type="button">A · Drives fail at a fairly even rate through most of their life and spike late, so age says little on its own; the SMART verdict, a growing warning count and a tested backup say more</button>
+      <button class="qopt" type="button">B · Drives never fail before ten years</button>
+      <button class="qopt" type="button">C · Failure rises steadily every year, so six years is still early</button>
+      <button class="qopt" type="button">D · SMART passing means the drive cannot fail this year</button>
+      <p class="qwhy">Backblaze's 2025 curve is fairly flat for most of a drive's life and peaks at 4.25% at about ten years. A young drive can still fail tomorrow, so the protection is the tested backup, not the drive's birthday.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Failure is fairly even through most of a drive's life, then spikes late; 4.25% at about 10 years</span><span class="note">Backblaze, Are hard drives getting better? Let's revisit the bathtub curve (2025-10-15)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">systemd oneshot service and timer, OnCalendar=, Persistent=true catches up a missed run, journalctl -u</span><span class="note">systemd man pages (freedesktop.org), read 2026-12-14</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Automatic security updates with unattended-upgrades</span><span class="note">Debian wiki, UnattendedUpgrades</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">smartctl -H for the overall verdict, -a for detail; NVMe devices as /dev/nvme0; attributes differ by vendor</span><span class="note">smartmontools, smartctl manual page, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">restic snapshots with --latest and --json; the password read from a root-only file</span><span class="note">restic documentation (stable), read 2026-12-14; restic v0.20.0</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Thresholds (26 hours, 2 days, 15% and 5% free), the three alerts, the cadence and the script itself</span><span class="note">Constructed for teaching; set your own and record them in the runbook</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Hollow Lane household, its nine quiet nights, muted channel and first rebuild</span><span class="note">Constructed</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 8 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Five lights</b><span>Services, containers, backup under 26 h, disk free, mesh up. One report, exit 1 if red.</span></div>
+      <div class="cheat-item"><b>07:00 timer</b><span>OnCalendar=*-*-* 07:00:00 and Persistent=true; journalctl -u morning-check.service.</span></div>
+      <div class="cheat-item"><b>Three pages</b><span>Backup over two days, disk nearly full, SMART failing. Everything else: the weekly list.</span></div>
+      <div class="cheat-item"><b>Drive health</b><span>smartctl -H for the verdict, -a for detail; compare with your own baseline, not age.</span></div>
+      <div class="cheat-item"><b>Updates</b><span>Security: nightly, automatic. Apps: a chosen weekend, backup first, pinned tags, one at a time.</span></div>
+      <div class="cheat-item"><b>Yearly rebuild</b><span>Blank drive, runbook only. Fix the runbook, then re-run the bench with the new times.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>That is the builder track, finished: a box that is locked down, private, backed up twice, restored on purpose, measured, and now quiet. Well done. From here the work is the calendar. Each quarter, re-run <a href="b7-the-restore-odds-bench.html">the restore-odds bench</a> with your latest restore times, and keep <a href="a6-the-handover-runbook.html">the handover runbook from leader session 6</a> true after every change, because the yearly rebuild will test it either way.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 8 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b7-the-restore-odds-bench.html">← Prev: The restore-odds bench</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

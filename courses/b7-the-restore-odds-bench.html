@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 7 of 8. The restore-odds bench: a calculator that runs in your browser and scores a household backup setup against three bad days (a dead drive, a fire or theft, a bad delete). Four rungs from one drive to a tested 3-2-1, then your own copies.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The restore-odds bench - learn self hosting with phoebe">
+<meta property="og:description" content="Builder session 7 of 8. Chance your data survives the year, how long a restore takes, and which event decides it. Four rungs, then your own setup.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/b7-the-restore-odds-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The restore-odds bench - learn self hosting with phoebe">
+<meta name="twitter:description" content="Builder session 7 of 8. Score your backups against a dead drive, a fire and a bad delete, in your browser.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 7 · The restore-odds bench - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Builder session 7 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Builder track · Session 7 of 8</div>
+    <h1>The restore-odds <span class="accent">bench</span></h1>
+    <p class="sub">Session 5 made the backups run themselves and session 6 timed a real restore. Tonight you put a number on the whole setup: the chance your data survives one year, how long it takes to get it back after a dead drive, and which single bad day decides the answer. The bench computes all of it in your browser from inputs you can see and change. It starts with four rungs, from one drive to a tested 3-2-1, then you replace them with your own copies.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Deep end</span>
+      <span class="chip audience">Builders with backups running</span>
+      <span class="chip audience">Any browser</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Events, inputs, silent failure</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the ladder</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">"We have backups" is a feeling. "Our data survives the year with a 99.77% chance, and a dead drive costs us about three hours" is a decision you can improve. The bench turns the copies you already run into those numbers, and it is honest about which inputs are measured and which are guesses you should replace with your own. The surprise for most households is where the risk actually sits: not in the drive, but in the Tuesday afternoon when somebody deletes the wrong folder.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you run the bench on your own setup</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Three numbers for your own setup, written into your runbook: the chance your data survives a year, the minutes to restore after a dead drive, and the one event that decides the year. Plus the single change that would move the biggest-risk tile the most, and a test-restore cadence you will actually keep.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers how the bench scores</span>
+      <h2>Three bad days, and which copies survive each</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The bench imagines three things that can happen to a household in a year. Each one destroys the live data in a different way, so each one can only be undone by a particular kind of copy. A copy that does not survive the event does not count, however many of them you own.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A matrix of three events against three kinds of copy. The main drive dies, about 0.9 percent a year for an SSD at the typical rate: the USB mirror, the versioned USB copy and the offsite cloud copy all survive. Fire, flood or theft at home, 0.5 percent a year assumed: only the offsite cloud copy survives. Ransomware or a bad delete, 10 percent a year assumed: the versioned USB copy and the versioned cloud copy survive; the mirror receives the delete too. A copy counts only if it is not quietly broken and its own medium did not fail.">
+        <defs>
+          <filter id="b7aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7aHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="1.4" opacity=".5"/></pattern>
+        </defs>
+        <style>
+          .b7aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b7aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b7aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7aB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b7aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b7aA" x="30" y="24">THE EVENT, AND ITS CHANCE A YEAR</text>
+        <text class="b7aA" x="310" y="24">WHICH COPIES CAN BRING THE DATA BACK</text>
+
+        <g filter="url(#b7aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="310" y="36" width="180" height="46" rx="6" transform="rotate(-0.4 400 59)" fill="#FFFFFF"/>
+          <rect x="500" y="36" width="180" height="46" rx="6" transform="rotate(0.4 590 59)" fill="#FFFFFF"/>
+          <rect x="690" y="36" width="160" height="46" rx="6" transform="rotate(-0.4 770 59)" fill="#00731D" stroke="#004D13"/>
+
+          <rect x="30" y="92" width="270" height="56" rx="6" transform="rotate(0.3 165 120)" fill="#FFFFFF"/>
+          <rect x="30" y="158" width="270" height="56" rx="6" transform="rotate(-0.3 165 186)" fill="#FFFFFF"/>
+          <rect x="30" y="224" width="270" height="56" rx="6" transform="rotate(0.3 165 252)" fill="url(#b7aHc)"/>
+
+          <rect x="310" y="92" width="180" height="56" rx="6" transform="rotate(-0.3 400 120)" fill="#EEF7F0"/>
+          <rect x="500" y="92" width="180" height="56" rx="6" transform="rotate(0.3 590 120)" fill="#EEF7F0"/>
+          <rect x="690" y="92" width="160" height="56" rx="6" transform="rotate(-0.3 770 120)" fill="#EEF7F0"/>
+
+          <rect x="310" y="158" width="180" height="56" rx="6" transform="rotate(0.3 400 186)" fill="#FFF6DE"/>
+          <rect x="500" y="158" width="180" height="56" rx="6" transform="rotate(-0.3 590 186)" fill="#FFF6DE"/>
+          <rect x="690" y="158" width="160" height="56" rx="6" transform="rotate(0.3 770 186)" fill="#EEF7F0"/>
+
+          <rect x="310" y="224" width="180" height="56" rx="6" transform="rotate(-0.3 400 252)" fill="#FFF6DE"/>
+          <rect x="500" y="224" width="180" height="56" rx="6" transform="rotate(0.3 590 252)" fill="#EEF7F0"/>
+          <rect x="690" y="224" width="160" height="56" rx="6" transform="rotate(-0.3 770 252)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="b7aH" x="322" y="56">USB mirror</text>
+        <text class="b7aS" x="322" y="72">same house, no versions</text>
+        <text class="b7aH" x="512" y="56">USB, versioned</text>
+        <text class="b7aS" x="512" y="72">same house, history kept</text>
+        <text class="b7aW" x="702" y="56">Cloud, restic</text>
+        <text class="b7aW" x="702" y="72">offsite, versioned</text>
+
+        <text class="b7aL" x="44" y="116">The main drive dies</text>
+        <text class="b7aS" x="44" y="134">0.9% a year (SSD, typical rate)</text>
+        <text class="b7aL" x="44" y="182">Fire, flood or theft at home</text>
+        <text class="b7aS" x="44" y="200">0.5% a year (assumed)</text>
+        <rect x="40" y="234" width="236" height="38" fill="#FFFFFF"/>
+        <text class="b7aL" x="44" y="248">Ransomware or a bad delete</text>
+        <text class="b7aS" x="44" y="266">10% a year (assumed)</text>
+
+        <text class="b7aL" x="322" y="116">survives</text>
+        <text class="b7aS" x="322" y="134">it is a different drive</text>
+        <text class="b7aL" x="512" y="116">survives</text>
+        <text class="b7aS" x="512" y="134">it is a different drive</text>
+        <text class="b7aL" x="702" y="116">survives</text>
+        <text class="b7aS" x="702" y="134">slower to pull back</text>
+
+        <text class="b7aB" x="322" y="182">burns with the house</text>
+        <text class="b7aS" x="322" y="200">same room, same thief</text>
+        <text class="b7aB" x="512" y="182">burns with the house</text>
+        <text class="b7aS" x="512" y="200">same room, same thief</text>
+        <text class="b7aL" x="702" y="182">survives</text>
+        <text class="b7aS" x="702" y="200">the only one that does</text>
+
+        <text class="b7aB" x="322" y="248">the delete reaches it</text>
+        <text class="b7aS" x="322" y="266">a mirror copies mistakes</text>
+        <text class="b7aL" x="512" y="248">survives</text>
+        <text class="b7aS" x="512" y="266">restore last week's copy</text>
+        <text class="b7aL" x="702" y="248">survives</text>
+        <text class="b7aS" x="702" y="266">restore any snapshot</text>
+
+        <text class="b7aN" x="30" y="302">A copy counts only if it is not quietly broken and its own medium did not fail that year.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the likeliest row is the bottom one, and the plain mirror is useless there</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The rule for a usable copy<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For each copy the bench asks two questions. <strong>Is it eligible?</strong> A dead main drive can be restored from any backup copy, because every backup lives on a different drive. Fire, flood or theft can only be undone from a copy that lives outside the house. Ransomware or a bad delete can only be undone from a copy that keeps old versions, because a plain copy faithfully receives the damage on its next sync.</p>
+        <p><strong>Is it usable?</strong> An eligible copy still fails you if it broke quietly since you last checked it, or if its own disk died that year. So the chance a copy lets you down is "quietly broken, or its medium failed", and the chance an event costs you the data is the event's chance times the chance that every eligible copy lets you down at once.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The formula, in words and in one worked line<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For each of the three events: loss = chance of the event x chance that no eligible copy is usable. The year survives only if all three events miss, so the bench multiplies the three "it did not cost us" chances together. Loss a year is one minus that product.</p>
+        <p>Rung 1 has no copies at all, so every event that happens takes the data with it. At the typical rates that is a 0.9% dead SSD, a 0.5% fire or theft and a 10% bad delete:</p>
+        <div class="prompt-box good"><span class="label">★ Rung 1, worked by hand</span>survive = (1 - 0.009) x (1 - 0.005) x (1 - 0.10)
+        = 0.8874, which the bench shows as 88.74%
+lost one year in 9</div>
+        <p>The events are treated as independent and at most one of each a year. That is a simplification, and it is labelled as one: a fire that also takes the USB disk on the shelf is exactly what the "offsite only" rule models.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The folder that vanished on four phones.</strong> At Hollow Lane, a teenager deleted a shared photo folder by accident, and the sync app removed it on every device within a minute. The mini PC's drive was perfectly healthy. Nothing in the house had failed, and still the photos were gone everywhere at once. That evening is why the bench treats a bad delete as its own event with its own rule: only a copy that remembers yesterday can help. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers where the inputs come from</span>
+      <h2>Some inputs are measured, most are yours to change</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A calculator is only as honest as its inputs. The drive failure rates come from the largest public drive fleet report there is, and even those come as a range, not a number. Everything else, the household events, the USB and cloud rates, the chance a job breaks quietly, is a constructed starting point. The bench shows you which is which so you know what to replace.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 334" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An axis from 0 to 10 percent annualized failure rate. A band runs from the lowest drive model in Backblaze's Q2 2026 data, 0.55 percent, to the highest, 9.33 percent; Backblaze flags models above 6.95 percent as outliers. The whole fleet's 2025 rate, 1.36 percent, is marked. Other readings: 1.55 percent in 2024, 1.73 percent in the Q2 2026 quarter, 1.41 percent lifetime, and 0.90 percent lifetime for SSDs from a 2023 report. Below, verified inputs: the HDD low, typical and high rates, the SSD typical rate, and the shape of failure with age. Constructed inputs: SSD spread, USB rates, the cloud copy rate, household event rates, the 2 percent a month silent failure and the restore speeds.">
+        <defs>
+          <filter id="b7bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b7bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b7bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7bV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+        </style>
+
+        <text class="b7bA" x="60" y="22">HARD DRIVE ANNUALIZED FAILURE RATE, BY MODEL (BACKBLAZE, Q2 2026)</text>
+        <text class="b7bV" x="176" y="50">fleet 2025: 1.36%</text>
+        <text class="b7bB" x="594" y="50">above 6.95%: flagged as outliers</text>
+
+        <g filter="url(#b7bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="102" y="60" width="486" height="26" rx="4" transform="rotate(-0.2 345 73)" fill="#EEF7F0"/>
+          <rect x="588" y="60" width="181" height="26" rx="4" transform="rotate(0.2 678 73)" fill="#FFF6DE"/>
+          <path d="M163.5 52 L163.5 94" stroke="#00731D" stroke-width="6"/>
+          <path d="M60 100 L820 100"/>
+          <path d="M60 100 L60 106"/><path d="M212 100 L212 106"/><path d="M364 100 L364 106"/>
+          <path d="M516 100 L516 106"/><path d="M668 100 L668 106"/><path d="M820 100 L820 106"/>
+          <path d="M102 112 L102 128"/>
+          <path d="M769 112 L769 128"/>
+
+          <rect x="30" y="182" width="400" height="128" rx="8" transform="rotate(-0.4 230 246)" fill="#EEF7F0"/>
+          <rect x="450" y="182" width="400" height="128" rx="8" transform="rotate(0.4 650 246)" fill="#FFF6DE"/>
+        </g>
+
+        <text class="b7bS" x="60" y="120" text-anchor="middle">0%</text>
+        <text class="b7bS" x="212" y="120" text-anchor="middle">2%</text>
+        <text class="b7bS" x="364" y="120" text-anchor="middle">4%</text>
+        <text class="b7bS" x="516" y="120" text-anchor="middle">6%</text>
+        <text class="b7bS" x="668" y="120" text-anchor="middle">8%</text>
+        <text class="b7bS" x="820" y="120" text-anchor="middle">10%</text>
+        <text class="b7bL" x="108" y="142">lowest model: 0.55%</text>
+        <text class="b7bL" x="763" y="142" text-anchor="end">highest model: 9.33%</text>
+        <text class="b7bS" x="60" y="166">Other readings: 1.55% in 2024 · 1.73% in the Q2 2026 quarter · 1.41% lifetime · SSD 0.90% (2023 report only)</text>
+
+        <text class="b7bH" x="44" y="204">Verified: from Backblaze</text>
+        <text class="b7bS" x="44" y="228">HDD low / typical / high: 0.55% / 1.36% / 9.33%</text>
+        <text class="b7bS" x="44" y="250">SSD typical: 0.90%, boot drives, 2023 report</text>
+        <text class="b7bS" x="44" y="272">Age: fairly even for years, then a late spike</text>
+        <text class="b7bS" x="44" y="294">The 2025 age curve peaks at 4.25% near 10 years</text>
+
+        <text class="b7bB" x="464" y="204">Constructed: change these to yours</text>
+        <text class="b7bS" x="464" y="228">SSD spread 0.45% / 2.7%; USB 2.72%, high 9.33%</text>
+        <text class="b7bS" x="464" y="250">Cloud copy 0.01% a year (a cautious stand-in)</text>
+        <text class="b7bS" x="464" y="272">Fire, flood or theft 0.5%; bad delete 10% a year</text>
+        <text class="b7bS" x="464" y="294">Silent failure 2% a month; restore speeds</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one fleet, one quarter, 0.55% to 9.33%: that spread is why the bench has a spread switch instead of one rate</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Drive failure is a range, not a number<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Backblaze runs a fleet of hard drives large enough to publish failure rates every quarter. The whole fleet failed at 1.36% in 2025, down from 1.55% in 2024 (Backblaze, Drive Stats for 2025 (2026-02-12)). In the Q2 2026 quarter the fleet ran at 1.73%, lifetime 1.41%, across 354,415 drives with 1,498 failures (Backblaze, Drive Stats for Q2 2026 (2026-09-29)).</p>
+        <p>The headline hides the spread. Among models with more than 100 drives and more than 10,000 drive days, the lowest rate that quarter was 0.55% and the highest was 9.33%, and Backblaze flags anything above 6.95% as an outlier. Your one USB disk is one drive of one model, and you do not know which end of that band it sits at. So the bench has three settings: low end (0.55% for hard drives), typical (1.36%) and high end (9.33%). Run your answer at all three before you trust it.</p>
+        <p>One thing you will hear that the data does not support: that drives fail steadily more each year. Backblaze's 2025 look at the bathtub curve found modern drives fail at a fairly even rate through most of their life, then spike late, with the curve peaking at 4.25% at about 10 years (Backblaze, Are hard drives getting better? Let's revisit the bathtub curve (2025-10-15)). An old drive is a reason to plan a replacement, not proof the failure rate doubled.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The inputs nobody has measured for your house<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>SSD.</strong> Backblaze's lifetime SSD rate is 0.90%, for boot drives, from a 2023 report (Backblaze, SSD Edition: 2023 mid-year drive stats review (2023-09-26)). No newer SSD report was found, so the bench uses 0.90% as typical and invents its own spread: half (0.45%) and triple (2.7%).</p>
+        <p><strong>USB disks.</strong> There is no fleet data for consumer USB disks. The bench assumes twice the fleet hard drive rate (2.72%), with the worst hard drive model (9.33%) as the high end. That is a guess, and the bench says so.</p>
+        <p><strong>Cloud.</strong> Object storage durability claims are far higher than any disk. The bench uses 0.01% a year as a deliberately cautious stand-in, so the cloud copy is never treated as perfect.</p>
+        <p><strong>Household events.</strong> Fire, flood or theft at 0.5% a year and ransomware or a bad delete at 10% a year are teaching numbers. A house with teenagers and a shared sync folder may well beat 10%; a single careful adult may not come close. Change them.</p>
+        <p><strong>Silent failure and speed.</strong> An unchecked backup job breaking with a 2% chance each month, local restores at 120 MB/s and offsite at 25 MB/s, setup of 10, 20 or 45 minutes: all constructed. Replace the speeds with what you timed in session 6.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Same quarter, same fleet, a wide spread.</strong> In one quarter of one fleet, the best qualifying hard drive model failed at 0.55% and the worst at 9.33%, with the operator itself drawing an outlier line at 6.95%. Any calculator that gives you one drive failure rate is hiding a choice it made for you. Backblaze, Drive Stats for Q2 2026 (2026-09-29).</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the silent failure</span>
+      <h2>An untested copy is worth less than it looks</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Backup jobs rarely fail loudly. A password changes, a disk fills, a mount point moves, and the nightly job keeps reporting nothing while it saves nothing. The only thing that catches it is a test restore. So the bench asks how long ago your last good test restore was, and charges each copy for the months it went unchecked.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four bars, the share of copies quietly broken when you need them, by test-restore cadence. Never tested, on average 12 months unchecked: 21.53 percent. Tested yearly, 6 months: 11.42 percent. Tested quarterly, 1.5 months: 2.98 percent. Tested monthly, half a month: 1.01 percent. A second column gives the restore-time factor for each cadence: three times, two times, 1.3 times and one times. Assumes a 2 percent chance each month that an unchecked job breaks quietly.">
+        <defs>
+          <filter id="b7cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="b7cHc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00731D" stroke-width="1.4" opacity=".5"/></pattern>
+        </defs>
+        <style>
+          .b7cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b7cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7cV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="b7cA" x="200" y="30">SHARE OF COPIES QUIETLY BROKEN WHEN YOU NEED THEM</text>
+        <text class="b7cA" x="740" y="30">RESTORE TIME</text>
+
+        <g filter="url(#b7cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="200" y="46" width="431" height="30" rx="4" transform="rotate(-0.3 415 61)" fill="url(#b7cHc)"/>
+          <rect x="200" y="98" width="228" height="30" rx="4" transform="rotate(0.4 314 113)" fill="#EEF7F0"/>
+          <rect x="200" y="150" width="60" height="30" rx="4" transform="rotate(-0.6 230 165)" fill="#EEF7F0"/>
+          <rect x="200" y="202" width="20" height="30" rx="4" fill="#00731D" stroke="#004D13"/>
+          <path d="M200 40 L200 240"/>
+        </g>
+
+        <text class="b7cL" x="30" y="60">never tested</text>
+        <text class="b7cS" x="30" y="75">12 months unchecked</text>
+        <text class="b7cL" x="30" y="112">tested yearly</text>
+        <text class="b7cS" x="30" y="127">6 months on average</text>
+        <text class="b7cL" x="30" y="164">tested quarterly</text>
+        <text class="b7cS" x="30" y="179">1.5 months</text>
+        <text class="b7cL" x="30" y="216">tested monthly</text>
+        <text class="b7cS" x="30" y="231">half a month</text>
+
+        <text class="b7cV" x="644" y="67">21.53%</text>
+        <text class="b7cV" x="440" y="119">11.42%</text>
+        <text class="b7cV" x="272" y="171">2.98%</text>
+        <text class="b7cV" x="232" y="223">1.01%</text>
+
+        <text class="b7cL" x="740" y="67">x 3</text>
+        <text class="b7cL" x="740" y="119">x 2</text>
+        <text class="b7cL" x="740" y="171">x 1.3</text>
+        <text class="b7cL" x="740" y="223">x 1</text>
+
+        <text class="b7cN" x="30" y="268">Assumes an unchecked job breaks quietly with a 2% chance each month. Constructed; your numbers will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - moving from never to monthly takes the quietly broken share from 21.53% to 1.01%, and the restore factor from 3 to 1</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Where 21.53% comes from<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>If a job has a 2% chance of breaking each month, and on average 12 months have passed since anybody proved it works, the chance it is broken right now is one minus 0.98 to the twelfth power: 21.53%. Test yearly and the average gap is six months, 11.42%. Quarterly, 2.98%. Monthly, 1.01%.</p>
+        <p>The 2% a month is constructed, so do not quote 21.53% as a fact about backups in general. The shape is the point: the share grows with every month nobody looks, and a test restore resets it to zero. On the bench, moving the USB disk from yearly to monthly tests drops its "unusable when needed" figure from 13.83% to 3.70%, and that one change is most of the difference between rungs 3 and 4.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why rehearsal halves restore time<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The bench multiplies every restore by a rehearsal factor: 3 if you have never done one, 2 if yearly, 1.3 if quarterly, 1 if monthly. The factor stands for the minutes you spend reading the docs, finding the repository path, remembering where the password lives and discovering the scratch folder is too small, while the family waits. Session 6 is the evidence you have of your own factor: compare your first timed restore with your second.</p>
+        <p>Going from yearly to monthly halves the factor, so the restore after a dead drive falls from 182 to 91 minutes at 500 GB. The transfer itself did not get faster. You did.</p>
+        <p>In restic terms, a real test is <code>restic check --read-data-subset</code> plus an actual <code>restore</code> to a scratch folder, not just <code>restic snapshots</code>. By default <code>check</code> does not read the pack data at all (restic documentation (stable), read 2026-12-14; restic v0.20.0).</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The first restore at Hollow Lane.</strong> The adult who runs the mini PC sat down for the session 6 drill expecting twenty minutes. It took most of the evening: the repository password was in the password manager under a name nobody remembered, the scratch folder sat on a nearly full disk, and the second attempt only started after midnight. Nothing was wrong with the backups. Everything was wrong with the rehearsal. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Climb the ladder, then score your own copies</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Four rungs of the same household, then yours. Every number below is computed by the bench in your browser at the default inputs: typical rates and 500 GB, the size of the Hollow Lane SSD. Change any input and every tile recomputes. No box yet? The bench needs only a browser: use the copies you set up in your practice virtual machine in session 5, or the defaults.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 314" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps of a ladder at typical rates and 500 gigabytes. Rung 1, one drive: survives the year 88.74 percent, lost one year in 9, no copy after a dead drive. Rung 2, plus a USB mirror: 89.36 percent, one year in 9, 273 minutes; it barely moves. Rung 3, 3-2-1 tested yearly: 99.77 percent, one year in 436, 182 minutes; the jump comes from versions plus an offsite copy. Rung 4, tested monthly: 99.99 percent, one year in 10911, 91 minutes; restore time halves. Biggest risk: a bad delete at 10.00 percent on rungs 1 and 2, 0.16 percent on rung 3; fire or theft at 0.01 percent on rung 4.">
+        <defs>
+          <filter id="b7dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b7dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .b7dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .b7dV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .b7dW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b7dX { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .b7dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .b7dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#b7dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="170" width="195" height="90" rx="6" transform="rotate(-0.4 127 215)" fill="#FFFFFF"/>
+          <rect x="240" y="160" width="195" height="100" rx="6" transform="rotate(0.4 337 210)" fill="#FFF6DE"/>
+          <rect x="450" y="76" width="195" height="184" rx="6" transform="rotate(-0.3 547 168)" fill="#00731D" stroke="#004D13"/>
+          <rect x="660" y="56" width="195" height="204" rx="6" transform="rotate(0.3 757 158)" fill="#EEF7F0"/>
+          <path d="M20 262 L866 262"/>
+        </g>
+
+        <text class="b7dB" x="240" y="150">barely moves: the delete hits it</text>
+        <text class="b7dB" x="450" y="66">the jump: versions plus offsite</text>
+        <text class="b7dB" x="660" y="46">restore time halves</text>
+
+        <text class="b7dL" x="44" y="192">1 · One drive</text>
+        <text class="b7dV" x="44" y="214">88.74%</text>
+        <text class="b7dS" x="44" y="232">lost 1 year in 9</text>
+        <text class="b7dS" x="44" y="250">dead drive: no copy</text>
+
+        <text class="b7dL" x="254" y="182">2 · + USB mirror</text>
+        <text class="b7dV" x="254" y="204">89.36%</text>
+        <text class="b7dS" x="254" y="222">lost 1 year in 9</text>
+        <text class="b7dS" x="254" y="240">dead drive: 273 min</text>
+
+        <text class="b7dW" x="464" y="98">3 · 3-2-1, yearly tests</text>
+        <text class="b7dX" x="464" y="120">99.77%</text>
+        <text class="b7dW" x="464" y="140">lost 1 year in 436</text>
+        <text class="b7dW" x="464" y="160">dead drive: 182 min</text>
+
+        <text class="b7dL" x="674" y="78">4 · tested monthly</text>
+        <text class="b7dV" x="674" y="100">99.99%</text>
+        <text class="b7dS" x="674" y="118">lost 1 year in 10911</text>
+        <text class="b7dS" x="674" y="136">dead drive: 91 min</text>
+
+        <text class="b7dN" x="30" y="284">Typical rates, 500 GB, computed by the bench. Step heights are not to scale.</text>
+        <text class="b7dN" x="30" y="304">Biggest risk: a bad delete, 10.00% (rungs 1 and 2) and 0.16% (rung 3); fire or theft, 0.01% (rung 4).</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the second rung costs money and an evening, and buys almost nothing; the third is where the odds change</figcaption>
+    </figure>
+
+    <div class="rbench" id="restore-bench"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Rung 1 · One drive.</strong> Press the first rung button. The tiles read <strong>88.74%</strong> survives the year, data lost <strong>1 year in 9</strong>, <strong>no copy</strong> after a dead drive, and the biggest risk is <strong>a bad delete, 10.00% a year</strong>. Look at the event table: the dead SSD is the smallest of the three rows. The drive is not the main threat; people are.</p>
+      </div>
+      <div class="step">
+        <p><strong>Rung 2 · Plus a USB copy.</strong> This is the Hollow Lane purchase: a USB disk that mirrors the live data, never tested, keeping no old versions. Survival moves only to <strong>89.36%</strong>, still <strong>1 year in 9</strong>. A dead drive is now recoverable in <strong>273 min</strong> (the tile shows 4.5 h, fumbling included), but the biggest risk is unchanged: <strong>a bad delete, 10.00%</strong>. In the event table the delete row still says zero copies survive it. A mirror is not a backup: it copies your mistakes as faithfully as your photos, so it only protects against the least likely of the three events.</p>
+      </div>
+      <div class="step">
+        <p><strong>Rung 3 · 3-2-1, tested yearly.</strong> The USB disk now keeps versions, a restic copy goes to a cloud bucket, and both are test-restored once a year. That is three copies, on two kinds of media, one offsite (CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012)). Survival jumps to <strong>99.77%</strong>, lost <strong>1 year in 436</strong>, a dead drive costs <strong>182 min</strong>, and the biggest risk shrinks to <strong>a bad delete, 0.16%</strong>: now it only costs you if both versioned copies are quietly broken at once.</p>
+      </div>
+      <div class="step">
+        <p><strong>Rung 4 · Same copies, tested monthly.</strong> Nothing new is bought. Survival reaches <strong>99.99%</strong>, lost <strong>1 year in 10911</strong>, and the dead-drive restore halves to <strong>91 min</strong>. The biggest risk changes name: <strong>fire or theft</strong>, shown as 0.01% (0.005% before rounding), because only the cloud copy survives it. Testing did not add a copy; it made the copies you have believable.</p>
+      </div>
+      <div class="step">
+        <p><strong>Move the inputs.</strong> On rung 3 set drive failure rates to <strong>high end</strong>: survival drops to <strong>99.66%</strong>. On rung 4 it reads <strong>99.98%</strong>. The conclusion survives the worst drive model in the fleet. Set the rates back to typical, then set data size to <strong>2 TB</strong>: the dead-drive restore becomes <strong>913 / 609 / 304 min</strong> on rungs 2, 3 and 4. Size makes every restore slower; rehearsal still halves it.</p>
+      </div>
+      <div class="step">
+        <p><strong>Enter your own setup.</strong> Start from the rung closest to what you run, then press <strong>+ add a copy</strong> for anything missing and edit each row: medium, where it lives, whether it keeps versions, and when you last restored from it for real. Find your data size first so the restore minutes mean something:</p>
+        <div class="prompt-box good"><span class="label">★ On the box: how big is the data you would restore</span>sudo du -sh /srv/*            # or wherever your service volumes live (session 3)
+df -h                         # how full the live drive is</div>
+        <div class="prompt-box good"><span class="label">★ On the box: when did each copy last prove itself</span>restic -r /mnt/usb/restic snapshots --latest 1
+# type the password when asked; it lives in the password manager, never in a file here
+# a snapshot is not a test: your last real test is the date of your last session 6 drill</div>
+      </div>
+      <div class="step">
+        <p><strong>Write three numbers in your runbook.</strong> Then the one change that moves the biggest-risk tile most, and when you will make it. Session 8 turns the test restore into a calendar habit.</p>
+        <div class="prompt-box good"><span class="label">★ The lines to keep</span>Restore odds, [date], typical rates, [size] GB:
+Survives the year: ____%   Lost 1 year in ____
+Back after a dead drive: ____ min
+Biggest risk: ______________ at ____% a year
+One change: ______________ by ______
+Inputs I changed from the defaults: ______________</div>
+        <div class="prompt-box good"><span class="label">★ Ask any AI to check your rows, not your secrets</span>Here is a table of my backup copies: medium, location, versioned or not,
+and last test restore. For each row, tell me which of these events it can
+undo: a dead main drive, fire or theft at home, ransomware or a bad delete.
+Flag any event that no row can undo. Do not recommend products.
+(No paths, hostnames, passwords or keys in this message.)</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The reading that misleads</span>"We have two copies of everything, so we are safe."
+(both copies are in the house, and neither keeps yesterday's version)</div>
+
+    <div class="callout tip">
+      <p><strong>Read the event table before the headline.</strong> A survival figure above 99% can still hide one event with zero copies that survive it. The verdict line under the tables tells you when that is the case. Fix that row first; tune test cadence second.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 8</h2>
+      <span class="tag exercise">20 min</span>
+    </div>
+    <ol>
+      <li><strong>Replace two constructed inputs with your own.</strong> Put your timed restore from session 6 next to the bench's dead-drive tile, and write down whether your household's bad-delete chance is above or below 10% a year, and why.</li>
+      <li><strong>Run your setup at all three spreads.</strong> Record survival at low end, typical and high end. If the biggest-risk tile changes name between them, note which event it switches to.</li>
+      <li><strong>Find your rung 2.</strong> Name any copy you own that is a mirror rather than a backup: a sync folder, a RAID pair, a USB disk overwritten each night. Write down which event it cannot undo.</li>
+      <li><strong>Book the test restores.</strong> Pick the cadence the bench says is worth it for you and put the next four dates in your calendar. Session 8 makes them part of a quiet routine.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 7 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Adding a USB mirror moves survival only from 88.74% to 89.36%. Why so little?</p>
+      <button class="qopt" type="button">A · USB disks fail too often to count</button>
+      <button class="qopt" type="button">B · The bench ignores copies in the same house</button>
+      <button class="qopt" type="button">C · The likeliest event, a bad delete, reaches the mirror too, so it only helps with the rarer dead drive</button>
+      <button class="qopt" type="button">D · The mirror is slower to restore than the cloud</button>
+      <p class="qwhy">A mirror copies whatever the live data does, including the delete. At 10% a year the bad delete dwarfs the 0.9% dead SSD, so a copy that cannot undo it barely changes the year.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · A fire takes the living room. Which copy can bring the data back?</p>
+      <button class="qopt" type="button">A · The versioned USB disk on the shelf</button>
+      <button class="qopt" type="button">B · The restic copy in the cloud bucket, the only one that lives outside the house</button>
+      <button class="qopt" type="button">C · A second drive inside the same mini PC</button>
+      <button class="qopt" type="button">D · Any copy that was tested in the last month</button>
+      <p class="qwhy">Fire, flood and theft take everything in the house, tested or not. Only an offsite copy is eligible, which is why it becomes the biggest risk on rung 4.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Rung 3 to rung 4 buys nothing new, only monthly test restores. What changes?</p>
+      <button class="qopt" type="button">A · Nothing measurable; testing is good hygiene only</button>
+      <button class="qopt" type="button">B · The drives fail less often</button>
+      <button class="qopt" type="button">C · The household has fewer bad deletes</button>
+      <button class="qopt" type="button">D · Fewer copies are quietly broken (13.83% to 3.70% for the USB disk) and the restore halves from 182 to 91 minutes</button>
+      <p class="qwhy">A test restore resets the months a copy goes unchecked and rehearses the steps. Survival rises from 99.77% to 99.99% with no new hardware.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Hard drive fleet failure rate 1.36% in 2025, 1.55% in 2024</span><span class="note">Backblaze, Drive Stats for 2025 (2026-02-12)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Q2 2026: 1.73% quarterly, 1.41% lifetime, 354,415 drives; model range 0.55% to 9.33%, outliers above 6.95%</span><span class="note">Backblaze, Drive Stats for Q2 2026 (2026-09-29)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">SSD lifetime failure rate 0.90%, boot drives; no newer SSD report found</span><span class="note">Backblaze, SSD Edition: 2023 mid-year drive stats review (2023-09-26)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Failure is fairly even through most of a drive's life, then spikes late; 4.25% at about 10 years</span><span class="note">Backblaze, Are hard drives getting better? Let's revisit the bathtub curve (2025-10-15)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">3-2-1: three copies, two media types, one offsite</span><span class="note">CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">restic check does not read pack data by default; use --read-data-subset</span><span class="note">restic documentation (stable), read 2026-12-14; restic v0.20.0</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Bench assumptions: SSD spread, USB and cloud rates, household event rates, 2% a month silent failure, restore speeds and rehearsal factors</span><span class="note">Constructed for teaching; change them to your own</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The ladder, the spreads and the restore minutes</span><span class="note">Computed in your browser by the bench from the inputs above</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Hollow Lane household and its first restore</span><span class="note">Constructed</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 7 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three bad days</b><span>Dead drive: any copy. Fire or theft: offsite only. Bad delete: versioned only.</span></div>
+      <div class="cheat-item"><b>Usable copy</b><span>Not quietly broken, and its own disk did not fail. Both, or it does not count.</span></div>
+      <div class="cheat-item"><b>A mirror is not a backup</b><span>Rung 1 to 2: 88.74% to 89.36%. The delete reaches it.</span></div>
+      <div class="cheat-item"><b>The jump</b><span>Versions plus offsite: 99.77%, lost 1 year in 436.</span></div>
+      <div class="cheat-item"><b>Test monthly</b><span>99.99%, and the restore halves from 182 to 91 min at 500 GB.</span></div>
+      <div class="cheat-item"><b>Teach the range</b><span>Drive models span 0.55% to 9.33% a year. Run all three spreads.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Your numbers only hold if the habits behind them do. Session 8 keeps the box quiet: health checks, disk health with SMART, the few alerts worth waking for, update windows, the test restores you just booked, and a yearly rebuild from scratch.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 7 of 8 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b6-the-restore-drill.html">← Prev: The restore drill</a> &nbsp;·&nbsp; <a href="b8-quiet-operations.html">Next: Quiet operations →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/restore-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

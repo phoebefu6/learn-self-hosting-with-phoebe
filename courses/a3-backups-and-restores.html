@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 3 of 6. The 3-2-1 rule in plain words and what each number defends against, why a mirror is not a backup, RPO and RTO in household words, and why an untested backup is only a hope until a restore proves it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Backups are a promise, restores are proof - learn self hosting with phoebe">
+<meta property="og:description" content="Leader session 3 of 6. 3-2-1, mirror versus versioned copy, RPO and RTO, and the date of your last test restore.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/courses/a3-backups-and-restores.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backups are a promise, restores are proof - learn self hosting with phoebe">
+<meta name="twitter:description" content="Leader session 3 of 6. Three copies, two media, one offsite, and the restore that proves it.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 3 · Backups are a promise, restores are proof - learn self hosting with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-self-hosting-with-phoebe</a> / Leader session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Self-Hosting with Phoebe · Leader track · Session 3 of 6</div>
+    <h1>Backups are a promise, <span class="accent">restores are proof</span></h1>
+    <p class="sub">Last session ended with a circled row: a deleted folder, likely, severe, and a defence of "none". Tonight we answer it. Three copies, two kinds of media, one outside the house; a copy that remembers yesterday rather than one that copies today's mistake; two plain questions about how much you can lose and how long you can wait; and the only evidence that any of it works, a restore you have actually done.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Building</span>
+      <span class="chip audience">Anyone who runs, or pays for, a box at home</span>
+      <span class="chip audience">No code</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · 3-2-1, mirrors, RPO and RTO</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your recovery table</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Most households that own a box also own something they call a backup: a USB disk, a sync folder, a second drive. Very few could say which failure it survives, how much it would lose, how long the way back would take, or when it last gave anything back. A backup is a promise about a future bad day. A restore is the only moment the promise is checked. Tonight is about turning the first into the second.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page recovery table for every service you keep: how much you can afford to lose (RPO), how long you can afford to wait (RTO), which copy meets each, and the date of the last successful test restore, written down even when the honest answer is "never". Plus one sentence to test every backup you are shown: "which failure does this copy survive, and when did it last give something back?"</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the 3-2-1 rule and what each number defends</span>
+      <h2>Three copies, two media, one offsite</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The most quoted rule in backup is also one of the shortest. Its value is not the numbers themselves but the fact that each number answers a different failure from last session's list. Drop any one of them and that failure walks straight through.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 362" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One important file, the family photo library, splits into three rules. 3 copies: one primary plus two backups, for example the SSD, a USB disk and a cloud bucket; this survives one broken copy, such as a dead drive or a corrupt file. 2 media: two different kinds of storage, not two of the same disk; this survives a shared weakness, the same kind of disk with the same fault. 1 offsite: one copy outside the house, at a relative's or in a cloud bucket; this survives the site, fire, flood or theft at home. A note says each number answers a different failure, so dropping one lets that failure through.">
+        <defs>
+          <filter id="a3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3aH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3aL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3aS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a3aW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a3aV { font: 800 16px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a3aA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a3aN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a3aSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="320" y="20" width="240" height="48" rx="8" transform="rotate(-0.4 440 44)" fill="#00731D" stroke="#004D13"/>
+          <path d="M360 72 L170 116" marker-end="url(#a3aAr)"/>
+          <path d="M440 72 L440 116" marker-end="url(#a3aAr)"/>
+          <path d="M520 72 L710 116" marker-end="url(#a3aAr)"/>
+          <rect x="30" y="122" width="250" height="84" rx="6" transform="rotate(0.5 155 164)" fill="#FFFFFF"/>
+          <rect x="315" y="122" width="250" height="84" rx="6" transform="rotate(-0.4 440 164)" fill="#FFFFFF"/>
+          <rect x="600" y="122" width="250" height="84" rx="6" transform="rotate(0.4 725 164)" fill="#FFFFFF"/>
+          <path d="M155 210 L155 238" marker-end="url(#a3aAr)"/>
+          <path d="M440 210 L440 238" marker-end="url(#a3aAr)"/>
+          <path d="M725 210 L725 238" marker-end="url(#a3aAr)"/>
+          <rect x="30" y="244" width="250" height="72" rx="6" transform="rotate(-0.4 155 280)" fill="#EEF7F0"/>
+          <rect x="315" y="244" width="250" height="72" rx="6" transform="rotate(0.4 440 280)" fill="#EEF7F0"/>
+          <rect x="600" y="244" width="250" height="72" rx="6" transform="rotate(-0.5 725 280)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="a3aW" x="440" y="40" text-anchor="middle">one important file:</text>
+        <text class="a3aW" x="440" y="58" text-anchor="middle">the family photo library</text>
+
+        <text class="a3aV" x="44" y="148">3 copies</text>
+        <text class="a3aL" x="44" y="170">1 primary + 2 backups</text>
+        <text class="a3aS" x="44" y="190">e.g. SSD, USB disk, cloud bucket</text>
+
+        <text class="a3aV" x="329" y="148">2 media</text>
+        <text class="a3aL" x="329" y="170">two different kinds of storage</text>
+        <text class="a3aS" x="329" y="190">not two of the same disk</text>
+
+        <text class="a3aV" x="614" y="148">1 offsite</text>
+        <text class="a3aL" x="614" y="170">one copy outside the house</text>
+        <text class="a3aS" x="614" y="190">a relative's, or a cloud bucket</text>
+
+        <text class="a3aA" x="44" y="264">SURVIVES</text>
+        <text class="a3aL" x="44" y="283">one broken copy</text>
+        <text class="a3aS" x="44" y="301">a dead drive, a corrupt file</text>
+
+        <text class="a3aA" x="329" y="264">SURVIVES</text>
+        <text class="a3aL" x="329" y="283">a shared weakness</text>
+        <text class="a3aS" x="329" y="301">same kind of disk, same fault</text>
+
+        <text class="a3aA" x="614" y="264">SURVIVES</text>
+        <text class="a3aL" x="614" y="283">the site</text>
+        <text class="a3aS" x="614" y="301">fire, flood or theft at home</text>
+
+        <text class="a3aN" x="440" y="344" text-anchor="middle">each number answers a different failure; drop one and that failure walks straight through</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three numbers, three different failures survived</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The rule in plain words<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>CISA's guidance, first published as a US-CERT paper, puts it like this: keep <strong>3 copies</strong> of any important file (one primary and two backups), on <strong>2 different media types</strong>, with <strong>1 copy offsite</strong>. For Hollow Lane that could be the SSD in the box, a USB disk on the shelf, and an encrypted copy in a cloud bucket or at a relative's house.</p>
+        <p>The rule is usually attributed to the photographer Peter Krogh's <em>The DAM Book</em>, and the CISA paper cites that book in a footnote. It is a rule of thumb from working practice, not a law of nature, which is exactly why it has lasted: it is short enough to remember and specific enough to check.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What each number defends against<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>3 copies</strong> defends against a broken copy. Any single copy can die or be corrupted; with two others, losing one is an inconvenience. <strong>2 media</strong> defends against a shared weakness: two disks of the same kind, bought together, plugged into the same box, can share a fault, a bad batch or the same power surge. A different kind of storage fails in different ways and at different times. <strong>1 offsite</strong> defends against the site itself: last session's family 3. A fire or a burglar takes every copy inside the walls at once, however many there are.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What 3-2-1 does not say<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The rule counts copies. It says nothing about whether a copy keeps history, so three copies that all mirror today's state will all hold today's mistake (Part 2). It says nothing about how old the newest copy may be, or how fast you can get it back (Part 3). And it says nothing about whether any copy actually works, which only a restore can tell you. 3-2-1 is the floor of a backup plan, not the whole plan.</p>
+        <p>It also does not tell you which media. A USB disk and a cloud bucket are different media; two USB disks from the same shop are arguably not. Write down why you think your two media are different, and what single event could still take both.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Counting the copies at Hollow Lane.</strong> When the family first counted, they said "two": the box and the phones. Walking the rule, they saw that the phones were not copies at all but more windows onto the same synced library, which is why the deleted folder vanished from all of them. Honest count: one copy, one medium, nothing offsite. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers mirror versus backup, and versioning</span>
+      <h2>A mirror is not a backup</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A sync folder and a RAID mirror are built to make two places identical, instantly. That is a feature on the day a drive dies and a disaster on the day the data itself goes wrong: the delete, the ransomware scramble and the corrupted file are copied just as faithfully as the good files. What lets you go back is versioning: snapshots kept over time.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline from Monday 02:00 to Tuesday evening with three lanes. At Tuesday 14:00 a shared folder is deleted. The live copy on the box loses the folder at 14:00. The USB disk set up as a mirror copies the delete within seconds and also loses the folder. The versioned copy keeps dated snapshots: the Monday 02:00 snapshot and, highlighted, the Tuesday 02:00 snapshot still hold the folder; the next snapshot runs at 02:00. A note says a mirror holds the present, deletes included, and only the versioned copy can go back to yesterday.">
+        <defs>
+          <filter id="a3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="64" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3bH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3bL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3bS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a3bB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a3bW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a3bA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a3bN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <text class="a3bH" x="700" y="28" text-anchor="middle">Tue 14:00 · the bad delete</text>
+
+        <g filter="url(#a3bSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="170" height="50" rx="6" transform="rotate(-0.5 115 69)" fill="#FFFFFF"/>
+          <rect x="30" y="114" width="170" height="50" rx="6" transform="rotate(0.4 115 139)" fill="#FFFFFF"/>
+          <rect x="30" y="184" width="170" height="50" rx="6" transform="rotate(-0.4 115 209)" fill="#FFFFFF"/>
+
+          <rect x="220" y="50" width="480" height="38" rx="4" transform="rotate(0.2 460 69)" fill="#EEF7F0"/>
+          <rect x="700" y="50" width="150" height="38" rx="4" transform="rotate(-0.3 775 69)" fill="#FFF6DE"/>
+          <rect x="220" y="120" width="480" height="38" rx="4" transform="rotate(-0.2 460 139)" fill="#EEF7F0"/>
+          <rect x="700" y="120" width="150" height="38" rx="4" transform="rotate(0.3 775 139)" fill="#FFF6DE"/>
+
+          <rect x="236" y="190" width="150" height="38" rx="4" transform="rotate(0.4 311 209)" fill="#FFFFFF"/>
+          <rect x="440" y="186" width="210" height="46" rx="6" transform="rotate(-0.4 545 209)" fill="#00731D" stroke="#004D13"/>
+          <rect x="700" y="190" width="150" height="38" rx="4" transform="rotate(0.3 775 209)" fill="#FFFFFF"/>
+
+          <path d="M700 36 L700 244" stroke-dasharray="6 5"/>
+          <path d="M220 256 L846 256" marker-end="url(#a3bAr)"/>
+          <path d="M240 250 L240 262"/>
+          <path d="M440 250 L440 262"/>
+          <path d="M700 250 L700 262"/>
+        </g>
+
+        <text class="a3bL" x="44" y="66">live copy (the box)</text>
+        <text class="a3bS" x="44" y="84">SSD under the TV</text>
+        <text class="a3bL" x="44" y="136">USB disk, a mirror</text>
+        <text class="a3bS" x="44" y="154">copies every change</text>
+        <text class="a3bL" x="44" y="206">versioned copy</text>
+        <text class="a3bS" x="44" y="224">keeps dated snapshots</text>
+
+        <text class="a3bL" x="236" y="74">folder present</text>
+        <text class="a3bB" x="714" y="74">folder gone</text>
+        <text class="a3bL" x="236" y="144">folder present, copied as it changes</text>
+        <text class="a3bB" x="714" y="144">gone, seconds later</text>
+
+        <text class="a3bS" x="248" y="206">Mon 02:00 snapshot</text>
+        <text class="a3bS" x="248" y="220">folder here</text>
+        <text class="a3bW" x="454" y="206">Tue 02:00 snapshot</text>
+        <text class="a3bW" x="454" y="224">the folder is still here</text>
+        <text class="a3bS" x="714" y="214">next run: Wed 02:00</text>
+
+        <text class="a3bA" x="240" y="278" text-anchor="middle">Mon 02:00</text>
+        <text class="a3bA" x="440" y="278" text-anchor="middle">Tue 02:00</text>
+        <text class="a3bA" x="700" y="278" text-anchor="middle">Tue 14:00</text>
+
+        <text class="a3bN" x="440" y="306" text-anchor="middle">a mirror holds the present, deletes included; only the versioned copy can go back to yesterday</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the delete reaches the live copy and the mirror; yesterday's snapshot is untouched</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why sync and RAID copy the damage<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A sync tool and a RAID mirror share one goal: two places, identical, as soon as possible. They cannot tell a deliberate change from a mistake, because to them every change is just a change. So when a folder is deleted at 14:00, the mirror deletes it at 14:00 too. When ransomware encrypts the photo library, the mirror dutifully stores the encrypted versions. The faster and more reliable the mirror, the faster the damage spreads. That is not a fault in the tool. It is the tool working.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Versioning: a copy that remembers<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A versioned backup takes snapshots: the state of your files at 02:00 last night, the night before, last Sunday, the first of last month. A delete at 14:00 today changes none of them. Going back means picking a snapshot from before the mistake and copying the folder out. Good backup tools store only what changed between snapshots, so keeping a month of history usually costs far less space than a month of full copies.</p>
+        <p>The leader question to ask of any backup is not "how many copies?" but "how far back can it go?" A copy with no history answers family 1 from last session and nothing else.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How long to keep history<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A common pattern is a ladder of keep rules: daily snapshots for a week or two, weekly ones for a couple of months, monthly ones for a year. The reasoning is about how late people notice. A deleted folder is usually missed within days; a slowly corrupted file or a photo overwritten by an editing app may not be noticed for months. Your shortest keep rule should be longer than the time it takes your household to notice a loss. Ask: "if someone deleted this today, when would we find out?" and write the honest answer down.</p>
+        <p>Builder session 5 sets these keep rules in a real backup tool. The decision of how far back is a leader decision, and it belongs in the recovery table you write tonight.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The USB disk that was really a mirror.</strong> After the vanished folder, Hollow Lane bought a USB disk and set the box to copy the photo library to it every few minutes. They called it the backup. Three weeks later a teenager deleted a different folder, and the USB disk deleted it a few minutes later. Nothing was lost that time, because the sync app's own recycle bin still held it, but the lesson stuck: the disk was a mirror, and the delete reached it too. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers RPO, RTO and test restores</span>
+      <h2>How much can we lose, how long can we wait</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Two questions turn "we have a backup" into a plan you can check. How much recent work are we willing to lose? And how long are we willing to wait before the service is back? Professionals call them RPO and RTO. A household can answer both in one sentence each, per service, and then ask the third question that matters most: have we ever actually got anything back?</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A time axis with three moments: the last good copy, the outage, highlighted, and back in service. Before the outage, the span from the last good copy to the outage is the RPO, how much work can we lose; photos taken in that span are lost; Hollow Lane's photo target is up to one day. After the outage, the span from the outage to back in service is the RTO, how long can we wait; nothing works and everyone waits; Hollow Lane's photo target is one evening. A note says RPO looks back from the outage, RTO looks forward, and the targets are constructed.">
+        <defs>
+          <filter id="a3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#17231C" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3cH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3cL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3cS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a3cB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a3cW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a3cA { font: 700 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #004D13; }
+          .a3cN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a3cSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="130" y="24" width="140" height="34" rx="6" transform="rotate(-0.5 200 41)" fill="#FFFFFF"/>
+          <rect x="420" y="22" width="120" height="38" rx="8" transform="rotate(0.4 480 41)" fill="#00731D" stroke="#004D13"/>
+          <rect x="650" y="24" width="140" height="34" rx="6" transform="rotate(-0.4 720 41)" fill="#FFFFFF"/>
+          <path d="M200 62 L200 232" stroke-dasharray="6 5"/>
+          <path d="M480 64 L480 232" stroke-dasharray="6 5"/>
+          <path d="M720 62 L720 232" stroke-dasharray="6 5"/>
+          <rect x="210" y="114" width="260" height="38" rx="4" transform="rotate(0.3 340 133)" fill="#FFF6DE"/>
+          <path d="M60 170 L846 170" marker-end="url(#a3cAr)"/>
+          <rect x="490" y="186" width="220" height="38" rx="4" transform="rotate(-0.3 600 205)" fill="#EEF7F0"/>
+        </g>
+
+        <text class="a3cL" x="200" y="46" text-anchor="middle">last good copy</text>
+        <text class="a3cW" x="480" y="46" text-anchor="middle">the outage</text>
+        <text class="a3cL" x="720" y="46" text-anchor="middle">back in service</text>
+
+        <text class="a3cH" x="340" y="86" text-anchor="middle">RPO · how much work can we lose?</text>
+        <text class="a3cS" x="340" y="104" text-anchor="middle">Hollow Lane photos: up to one day</text>
+        <text class="a3cB" x="340" y="138" text-anchor="middle">photos taken here are lost</text>
+
+        <text class="a3cA" x="820" y="160" text-anchor="end">TIME</text>
+
+        <text class="a3cL" x="600" y="210" text-anchor="middle">nothing works, we wait</text>
+        <text class="a3cH" x="600" y="252" text-anchor="middle">RTO · how long can we wait?</text>
+        <text class="a3cS" x="600" y="270" text-anchor="middle">Hollow Lane photos: one evening</text>
+
+        <text class="a3cN" x="440" y="300" text-anchor="middle">RPO looks back from the outage, RTO looks forward. Targets constructed: yours will differ</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - RPO is the work you lose before the outage, RTO is the wait after it</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>RPO and RTO in household words<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>RPO, recovery point objective.</strong> The NIST glossary, citing SP 800-34 Rev. 1, defines it as "the point in time to which data must be recovered after an outage". In household words: how much recent work can we lose? If the backup runs every night at 02:00 and the box dies at 19:00, everything since 02:00 is gone. If "a day of photos" is acceptable, a nightly copy meets the RPO. If it is not, you need copies more often.</p>
+        <p><strong>RTO, recovery time objective.</strong> In paraphrase of the NIST glossary (also citing SP 800-34 Rev. 1), it is the overall length of time a system's parts can stay in the recovery phase before the mission or business processes are hurt. In household words: how long can we wait? An evening without the photo library is fine. A week without the password manager is not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>A restore test is the only proof<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every backup job reports success. Few of them tell you that the copy can actually be read, that the password you saved is the right one, or that getting a whole service back takes four hours rather than forty minutes. The only way to know is to restore something: one file to a scratch folder, then one whole service, then, once a year, the whole box onto a blank drive. Until you have done that, an untested backup is a hope.</p>
+        <p>Builder session 6 is the restore drill itself, timed. Builder session 7 runs a bench that puts numbers on the hope. Under the bench's own constructed assumptions (an unchecked backup job has a 2% chance of quietly breaking each month), a copy that has never been test-restored is quietly broken about one time in five: 21.53%. Tested monthly, the same assumptions give 1.01%. Those are teaching numbers, not measurements of your box, and your numbers will differ. The direction is the lesson: the longer since the last restore, the larger the chance the copy you are counting on no longer works.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why RPO and RTO differ per service<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>One target for the whole box is a common shortcut and usually wrong. Photos change every day and cannot be recreated, so they want a short RPO. A media library of films the family already owns on disc can be rebuilt, slowly, so a long RPO and a long RTO are honest. Notes sit in between. Setting the targets per service tells you where to spend: frequent, versioned, offsite copies for what cannot be recreated, and something cheaper or nothing at all for what can.</p>
+        <p>The targets also differ by failure. After a dead drive, the USB disk in the house can bring photos back in an evening. After a fire, only the offsite copy remains, and pulling 500 GB down over a home connection takes longer. Write the RTO you can meet after the worst event you plan for, not only the easiest one.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"When did it last give anything back?"</strong> Asked for the date of their last successful restore, Hollow Lane's answer was "never" for every service. Nobody had been careless: the backup app showed a green tick every night, and a green tick feels like proof. The family wrote "never" in the table and booked an evening for builder session 6. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Write your recovery table</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">No box needed, no commands. Take the services you decided to keep in session 1 and the circled row from session 2. For each service, write two targets, the copy that meets each, and one date. If you do not run a box yet, write the table for the one you are considering: the targets tell you what to buy before you buy it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hollow Lane's recovery table with six columns: service, RPO, RTO, copy that meets the RPO, copy that meets the RTO, and last tested, highlighted. Photos: RPO one day, RTO one evening, a nightly versioned copy, the USB disk in the house, last tested never. Notes: RPO one day, RTO one day, a nightly versioned copy, the USB disk in the house, never. Media: RPO one month, RTO one week, the cloud copy, monthly, the cloud copy where slow is fine, never. A note says the table is constructed and your table will differ.">
+        <defs>
+          <filter id="a3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="86" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a3dH { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3dL { font: 600 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #17231C; }
+          .a3dS { font: 400 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+          .a3dB { font: 800 11px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4A3300; }
+          .a3dW { font: 800 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #FFFFFF; }
+          .a3dN { font: 400 12px Inter, -apple-system, "Segoe UI", sans-serif; fill: #4B5A51; }
+        </style>
+
+        <g filter="url(#a3dSk)" fill="none" stroke="#17231C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="30" width="820" height="40" rx="6" transform="rotate(-0.2 440 50)" fill="#EEF7F0"/>
+          <rect x="734" y="32" width="114" height="36" rx="5" transform="rotate(0.3 791 50)" fill="#00731D" stroke="#004D13"/>
+          <rect x="30" y="80" width="820" height="40" rx="6" transform="rotate(0.2 440 100)" fill="#FFFFFF"/>
+          <rect x="30" y="128" width="820" height="40" rx="6" transform="rotate(-0.2 440 148)" fill="#FFFFFF"/>
+          <rect x="30" y="176" width="820" height="40" rx="6" transform="rotate(0.2 440 196)" fill="#FFFFFF"/>
+          <path d="M150 34 L150 212"/>
+          <path d="M260 34 L260 212"/>
+          <path d="M370 34 L370 212"/>
+          <path d="M560 34 L560 212"/>
+          <path d="M730 34 L730 212"/>
+        </g>
+
+        <text class="a3dH" x="42" y="55">service</text>
+        <text class="a3dH" x="162" y="55">RPO</text>
+        <text class="a3dH" x="272" y="55">RTO</text>
+        <text class="a3dH" x="382" y="55">copy that meets RPO</text>
+        <text class="a3dH" x="572" y="55">copy that meets RTO</text>
+        <text class="a3dW" x="746" y="55">last tested</text>
+
+        <text class="a3dL" x="42" y="105">Photos</text>
+        <text class="a3dS" x="162" y="105">one day</text>
+        <text class="a3dS" x="272" y="105">one evening</text>
+        <text class="a3dS" x="382" y="105">nightly versioned copy</text>
+        <text class="a3dS" x="572" y="105">USB disk in the house</text>
+        <text class="a3dB" x="746" y="105">never</text>
+
+        <text class="a3dL" x="42" y="153">Notes</text>
+        <text class="a3dS" x="162" y="153">one day</text>
+        <text class="a3dS" x="272" y="153">one day</text>
+        <text class="a3dS" x="382" y="153">nightly versioned copy</text>
+        <text class="a3dS" x="572" y="153">USB disk in the house</text>
+        <text class="a3dB" x="746" y="153">never</text>
+
+        <text class="a3dL" x="42" y="201">Media</text>
+        <text class="a3dS" x="162" y="201">one month</text>
+        <text class="a3dS" x="272" y="201">one week</text>
+        <text class="a3dS" x="382" y="201">cloud copy, monthly</text>
+        <text class="a3dS" x="572" y="201">cloud copy (slow ok)</text>
+        <text class="a3dB" x="746" y="201">never</text>
+
+        <text class="a3dN" x="440" y="242" text-anchor="middle">Hollow Lane's first table. Constructed: your table will differ</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the column that matters most is the last one, and "never" is an honest entry</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the services you keep.</strong> Take them from your session 1 scorecard. Leave out anything a hosted provider runs for you, but note who does run it and whether you can export from it.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the RPO in household words.</strong> "How much could we lose and shrug?" An hour of notes, a day of photos, a month of films. Write the words first; the clock time follows from them.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the RTO in household words.</strong> "How long before someone is upset?" An evening, a day, a week. Think about the worst event you plan for, not only the easy one: after a fire, the way back starts from the offsite copy.</p>
+        <div class="prompt-box good"><span class="label">★ One row, fully written (constructed)</span>Photos | RPO: one day | RTO: one evening | meets RPO: nightly versioned copy | meets RTO: USB disk in the house | last tested: never</div>
+      </div>
+      <div class="step">
+        <p><strong>Name the copy that meets each target.</strong> A real copy you have today, not one you intend to buy. If no copy meets a target, write "none": that is your shopping list for builder session 5.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write the date of the last successful test restore.</strong> A restore that brought a real file back and was opened. "Never" is allowed and common. A date you are unsure of counts as "never".</p>
+        <div class="prompt-box good"><span class="label">★ Ask any AI to sanity-check your table</span>Here is the recovery table for a small home server (a mini PC running a photo library, a notes app and a media library for a family of four). Columns: service | RPO | RTO | copy that meets RPO | copy that meets RTO | last successful test restore.
+
+[paste your rows]
+
+Sanity-check it. For each row:
+1. Does the named copy actually meet the RPO? (A copy that runs weekly cannot meet a one-day RPO; a mirror with no history cannot undo a bad delete.)
+2. Could that copy realistically meet the RTO after a dead drive, and after a fire or theft?
+3. Does any service depend on a single copy, a single medium, or nothing offsite?
+Then name the one row I should test-restore first and why. Do not recommend products or ask for passwords or keys. Only critique the table.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">The table that proves nothing</span>Backup: yes (USB disk)
+Status: green tick every night
+(no targets, no history, no offsite copy, no restore ever done)</div>
+
+    <div class="callout tip">
+      <p><strong>Date the proof, not the promise.</strong> A backup schedule says what should happen. The last-tested column says what did. When the two disagree, believe the column, and book the next restore before you close the page.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Finish the recovery table</strong> for every service you keep, with RPO and RTO in household words and a last-tested date on every row.</li>
+      <li><strong>Check your 3-2-1 count honestly.</strong> For your most important service, list each copy, its medium and its location. Cross out anything that is only another synced view of the same data.</li>
+      <li><strong>Find out how far back your current copy goes.</strong> If it is a sync folder or a mirror, find its recycle bin or version history and write down how many days it keeps.</li>
+      <li><strong>Restore one file.</strong> Pick one photo or note from your current copy, bring it back to a different folder, and open it. Write today's date in the last-tested column if it worked, and what went wrong if it did not.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Why is a sync folder or mirror not a backup?</p>
+      <button class="qopt" type="button">A · Because mirrors are always stored on cheaper, less reliable disks</button>
+      <button class="qopt" type="button">B · Because a mirror only copies files once a week</button>
+      <button class="qopt" type="button">C · Because it copies every change at once, so a delete or ransomware lands on the mirror too, with no older version to go back to</button>
+      <button class="qopt" type="button">D · Because a mirror cannot be kept in the same house as the original</button>
+      <p class="qwhy">A mirror's job is to keep two places identical, so it faithfully copies the mistake. Only a versioned copy, with snapshots kept over time, lets you go back to before the delete.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · In the 3-2-1 rule, what does the "1 offsite" copy defend against?</p>
+      <button class="qopt" type="button">A · A single drive dying inside the box</button>
+      <button class="qopt" type="button">B · An event at the site itself, such as fire, flood or theft, that takes every copy kept in the house</button>
+      <button class="qopt" type="button">C · Two disks of the same kind sharing the same fault</button>
+      <button class="qopt" type="button">D · Forgetting the backup password</button>
+      <p class="qwhy">Three copies defend against one broken copy, two media against a shared weakness, and one offsite against the house having a bad day. However many copies sit inside the walls, a fire or a burglar can take them all at once.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · What is the difference between RPO and RTO?</p>
+      <button class="qopt" type="button">A · RPO is for photos and RTO is for every other kind of file</button>
+      <button class="qopt" type="button">B · They are two names for the same target, used by different teams</button>
+      <button class="qopt" type="button">C · RPO is how often you test, RTO is how often you back up</button>
+      <button class="qopt" type="button">D · RPO is how much recent work you can afford to lose, looking back from the outage; RTO is how long you can afford to wait to be back, looking forward</button>
+      <p class="qwhy">RPO is the point in time your data must be recovered to, so it sets how often copies run. RTO is how long the recovery may take, so it sets where the copy lives and how practised the restore is.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">3-2-1: three copies (one primary, two backups), two media types, one offsite</span><span class="note">CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">3-2-1 usually attributed to Peter Krogh, The DAM Book</span><span class="note">CISA/US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012), footnote</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">RPO: "the point in time to which data must be recovered after an outage"</span><span class="note">NIST SP 800-34 Rev. 1, via the NIST CSRC glossary</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">RTO: how long recovery may take before the mission is hurt (paraphrased, reported)</span><span class="note">NIST SP 800-34 Rev. 1, via the NIST CSRC glossary; partial read</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Untested copy quietly broken 21.53% of the time; 1.01% tested monthly</span><span class="note">Constructed bench assumptions (builder session 7); your numbers will differ</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Mirror versus versioned copy; per-service targets; restore as proof</span><span class="note">Practitioner norm, framed for teaching</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Hollow Lane, its USB mirror and its recovery table</span><span class="note">Constructed for teaching; your numbers will differ</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>3-2-1</b><span>3 copies, 2 media types, 1 offsite. Each number survives a different failure.</span></div>
+      <div class="cheat-item"><b>What each defends</b><span>3: a broken copy. 2: a shared weakness. 1: the site.</span></div>
+      <div class="cheat-item"><b>Mirror</b><span>Copies the delete too. Uptime, not a backup.</span></div>
+      <div class="cheat-item"><b>Versioning</b><span>Snapshots kept over time. Ask "how far back can it go?"</span></div>
+      <div class="cheat-item"><b>RPO and RTO</b><span>How much can we lose, looking back. How long can we wait, looking forward.</span></div>
+      <div class="cheat-item"><b>The proof</b><span>A dated, successful test restore. "Never" means it is still a hope.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Your table now says how you get the data back. Session 4 deals with who else can reach it: why a port opened on the router is an invitation, how family devices can reach the box through a private network instead, and how to keep anything public only on purpose.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 3 of 6 · learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a2-what-can-go-wrong.html">← Prev: What can go wrong</a> &nbsp;·&nbsp; <a href="a4-nothing-open.html">Next: Nothing open to the internet →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

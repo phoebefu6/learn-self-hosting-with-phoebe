@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Fourteen sessions on running your own box at home: when to self-host and when to rent, a locked-down Linux server, services that stay up, private access with nothing open to the internet, backups that run themselves, and a timed restore drill.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Self-Hosting: Own Your Box">
+<meta property="og:description" content="A backup is a promise; a restore is the proof. Run a small home server that stays up, stays private and comes back after a bad day.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Hosting: Own Your Box">
+<meta name="twitter:description" content="Run a small home server that stays up, stays private and comes back after a bad day.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-self-hosting-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Self-Hosting: Own Your Box - Learn with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+</style>
+<style>/* contrast */ .cnum, .course-card .cnum, .paths a, .pagefoot a, .pstep, .path .pstep { color: var(--indigo-deep); }</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Systems</div>
+    <h1>Self-Hosting: <span class="accent">Own Your Box</span></h1>
+    <p class="sub">One small computer under the TV can hold a family's photos, notes, passwords and films, with no monthly bill and no company deciding what happens to them. It can also lose all of it on a Tuesday. Six leader sessions decide what is worth hosting and what can go wrong; eight builder sessions set up a box that stays up, stays private and comes back after a bad day, ending on a bench that computes your odds.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="14">14</b><span>sessions, two tracks</span></div>
+      <div class="stat"><b data-count="3">3</b><span>copies, 2 media, 1 offsite</span></div>
+      <div class="stat"><b data-count="0">0</b><span>ports open to the internet</span></div>
+      <div class="stat"><b data-count="4">4</b><span>restore drills a year, at least</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Leader track 🧭 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· six sessions, no code</span></h2>
+      <p class="plede">For whoever decides: what to host and what to keep renting, what can go wrong, what a backup must prove, how family members get in without the internet getting in, what it really costs, and the runbook that lets someone else take over.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-rent-or-own.html" style="--diff:#34D399">
+        <span class="cicon">🏠</span>
+        <span class="cnum">Leader session 1 · start here</span>
+        <h3>Rent or own?</h3>
+        <p>What a box at home buys you (control, privacy, a clean exit) and what it costs (your evenings, and being the one who gets called). A scorecard for each service, not a creed.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/a2-what-can-go-wrong.html" style="--diff:#34D399">
+        <span class="cicon">⚡</span>
+        <span class="cnum">Leader session 2</span>
+        <h3>What can go wrong</h3>
+        <p>A threat model for one household: dead drives, power cuts, a burglary, ransomware, and the most common one, a person deleting the wrong folder.</p>
+      </a>
+      <a class="course-card" href="courses/a3-backups-and-restores.html" style="--diff:#FBBF24">
+        <span class="cicon">🧯</span>
+        <span class="cnum">Leader session 3</span>
+        <h3>Backups are a promise, restores are proof</h3>
+        <p>The 3-2-1 rule, recovery point and recovery time in plain words, why a mirror is not a backup, and a restore test as the only proof that counts.</p>
+      </a>
+      <a class="course-card" href="courses/a4-nothing-open.html" style="--diff:#FBBF24">
+        <span class="cicon">🚪</span>
+        <span class="cnum">Leader session 4</span>
+        <h3>Nothing open to the internet</h3>
+        <p>Why an open port is an invitation, how a private mesh network gives family access without one, and where a public link is ever worth it.</p>
+      </a>
+      <a class="course-card" href="courses/a5-the-real-running-cost.html" style="--diff:#FB923C">
+        <span class="cicon">🧮</span>
+        <span class="cnum">Leader session 5</span>
+        <h3>The real running cost</h3>
+        <p>Hardware, power, disks and your hours over three years against the subscriptions they replace, with the hour you spend on a Sunday priced in.</p>
+      </a>
+      <a class="course-card" href="courses/a6-the-handover-runbook.html" style="--diff:#F87171">
+        <span class="cicon">📒</span>
+        <span class="cnum">Leader session 6</span>
+        <h3>The handover runbook</h3>
+        <p>If you were away for a month, could someone else restore the photos? A runbook, a sealed envelope of recovery keys, and a yearly fire drill.</p>
+        <span class="meta"><span class="pill amber">the leader capstone</span></span>
+      </a>
+    </div>
+  </section>
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Builder track 🔧 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· eight sessions, hands-on</span></h2>
+      <p class="plede">For whoever runs it: a locked-down first login, services that restart themselves, containers with data you can find, private access, backups on a schedule, a timed restore, the restore-odds bench, and quiet operations.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/b1-first-login-locked-down.html" style="--diff:#34D399">
+        <span class="cicon">🔑</span>
+        <span class="cnum">Builder session 1 · start here</span>
+        <h3>First login, locked down</h3>
+        <p>A headless Linux install, one admin user, SSH keys only, automatic security updates, and a firewall that says no by default.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/b2-services-that-stay-up.html" style="--diff:#34D399">
+        <span class="cicon">♻️</span>
+        <span class="cnum">Builder session 2</span>
+        <h3>Services that stay up</h3>
+        <p>systemd units that restart on failure, start at boot and log to the journal, plus timers in place of cron.</p>
+      </a>
+      <a class="course-card" href="courses/b3-containers-on-one-box.html" style="--diff:#FBBF24">
+        <span class="cicon">📦</span>
+        <span class="cnum">Builder session 3</span>
+        <h3>Containers on one box</h3>
+        <p>Docker Compose for the photo library and the notes app, data on named volumes you can find, and a restart policy that survives a reboot.</p>
+      </a>
+      <a class="course-card" href="courses/b4-private-access.html" style="--diff:#FBBF24">
+        <span class="cicon">🔒</span>
+        <span class="cnum">Builder session 4</span>
+        <h3>Private access</h3>
+        <p>A private mesh network for the family's devices, friendly names, and HTTPS on the private network, with zero ports open at the router.</p>
+      </a>
+      <a class="course-card" href="courses/b5-backups-that-run-themselves.html" style="--diff:#FB923C">
+        <span class="cicon">🗄️</span>
+        <span class="cnum">Builder session 5</span>
+        <h3>Backups that run themselves</h3>
+        <p>restic to a USB disk and to cloud storage: encrypted, deduplicated, versioned, pruned on a schedule, and checked.</p>
+      </a>
+      <a class="course-card" href="courses/b6-the-restore-drill.html" style="--diff:#FB923C">
+        <span class="cicon">⏱️</span>
+        <span class="cnum">Builder session 6</span>
+        <h3>The restore drill</h3>
+        <p>A timed restore of one file, then one service, then the whole box onto a blank drive. The stopwatch is the lesson.</p>
+      </a>
+      <a class="course-card" href="courses/b7-the-restore-odds-bench.html" style="--diff:#F87171">
+        <span class="cicon">🎲</span>
+        <span class="cnum">Builder session 7</span>
+        <h3>The restore-odds bench</h3>
+        <p>A computed bench: the chance a year's data survives, the minutes to get it back, and the one event that decides the year. Four setups, then your own.</p>
+        <span class="meta"><span class="pill amber">the bench</span></span>
+      </a>
+      <a class="course-card" href="courses/b8-quiet-operations.html" style="--diff:#F87171">
+        <span class="cicon">🌙</span>
+        <span class="cnum">Builder session 8</span>
+        <h3>Quiet operations</h3>
+        <p>Health checks, the few alerts worth waking for, update windows, disk health, and a yearly rebuild from scratch.</p>
+      </a>
+    </div>
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>foundations</span>
+      <span><i style="background:#FB923C"></i>hands-on</span>
+      <span><i style="background:#F87171"></i>advanced and capstone</span>
+    </div>
+  </section>
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same box. Each starts at a session 1, because the decision to host is where every later trade-off comes from.</p>
+      <div class="path"><b>🤔 Should we even do this?</b>
+        <a class="pstep" href="courses/a1-rent-or-own.html">L1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a2-what-can-go-wrong.html">L2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-the-real-running-cost.html">L5</a>
+        <span style="font-size:.82rem;color:var(--muted)">a yes or no you can defend, service by service</span>
+      </div>
+      <div class="path"><b>😰 I already self-host, and I have never restored</b>
+        <a class="pstep" href="courses/a3-backups-and-restores.html">L3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b5-backups-that-run-themselves.html">B5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b6-the-restore-drill.html">B6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b7-the-restore-odds-bench.html">B7</a>
+        <span style="font-size:.82rem;color:var(--muted)">from hope to a stopwatch time</span>
+      </div>
+      <div class="path"><b>📦 The box just arrived</b>
+        <a class="pstep" href="courses/b1-first-login-locked-down.html">B1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b2-services-that-stay-up.html">B2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b4-private-access.html">B4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b8-quiet-operations.html">B8</a>
+        <span style="font-size:.82rem;color:var(--muted)">from a blank drive to a box that runs itself</span>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Fourteen stamps across both tracks, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">Every number says where it came from, and the ones that are assumptions say so.</p>
+    </div>
+    <table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+      <tr><td>The running case: the household at Hollow Lane and its mini PC</td><td>Constructed for teaching. No real household is described</td></tr>
+      <tr><td>Drive failure rates on the bench</td><td>From published fleet statistics, read as a range, because failure rates differ a lot by drive model and age</td></tr>
+      <tr><td>Household event rates and the silent-failure rate on the bench</td><td>Assumptions, labelled on the page and editable; change them to your own</td></tr>
+      <tr><td>Every number the bench prints</td><td>Computed in your browser from the inputs on screen</td></tr>
+      <tr><td>Commands for systemd, Docker Compose, Tailscale and restic</td><td>From each tool's own documentation as read in December 2026; check the docs on the day, flags change</td></tr>
+    </table>
+  </section>
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">Both tracks at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+  <footer class="pagefoot">
+    <span>learn-self-hosting-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-command-line-with-phoebe/">Command line ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-docker-containers-with-phoebe/">Docker ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-raspberry-pi-5-with-phoebe/">Raspberry Pi 5 ↗</a></span>
+  </footer>
+</main>
+<script>
+window.MINDMAP_DATA = {
+  "title": "Own your\nbox",
+  "centerColor": "#004D13",
+  "sessions": [
+    {
+      "label": "Rent or own?",
+      "href": "courses/a1-rent-or-own.html",
+      "concepts": [
+        {
+          "label": "Control vs convenience",
+          "href": "courses/a1-rent-or-own.html"
+        },
+        {
+          "label": "The on-call cost",
+          "href": "courses/a1-rent-or-own.html"
+        },
+        {
+          "label": "Per-service scorecard",
+          "href": "courses/a1-rent-or-own.html"
+        },
+        {
+          "label": "Hollow Lane's list",
+          "href": "courses/a1-rent-or-own.html"
+        }
+      ]
+    },
+    {
+      "label": "What can go wrong",
+      "href": "courses/a2-what-can-go-wrong.html",
+      "concepts": [
+        {
+          "label": "Five failure families",
+          "href": "courses/a2-what-can-go-wrong.html"
+        },
+        {
+          "label": "Likelihood x damage",
+          "href": "courses/a2-what-can-go-wrong.html"
+        },
+        {
+          "label": "The person is a threat",
+          "href": "courses/a2-what-can-go-wrong.html"
+        },
+        {
+          "label": "Assumptions you write down",
+          "href": "courses/a2-what-can-go-wrong.html"
+        }
+      ]
+    },
+    {
+      "label": "Backups are a",
+      "href": "courses/a3-backups-and-restores.html",
+      "concepts": [
+        {
+          "label": "3-2-1",
+          "href": "courses/a3-backups-and-restores.html"
+        },
+        {
+          "label": "RPO and RTO",
+          "href": "courses/a3-backups-and-restores.html"
+        },
+        {
+          "label": "A mirror is not a backup",
+          "href": "courses/a3-backups-and-restores.html"
+        },
+        {
+          "label": "Test restores",
+          "href": "courses/a3-backups-and-restores.html"
+        }
+      ]
+    },
+    {
+      "label": "Nothing open to the",
+      "href": "courses/a4-nothing-open.html",
+      "concepts": [
+        {
+          "label": "Open ports",
+          "href": "courses/a4-nothing-open.html"
+        },
+        {
+          "label": "Private mesh",
+          "href": "courses/a4-nothing-open.html"
+        },
+        {
+          "label": "Who gets in",
+          "href": "courses/a4-nothing-open.html"
+        },
+        {
+          "label": "Public only on purpose",
+          "href": "courses/a4-nothing-open.html"
+        }
+      ]
+    },
+    {
+      "label": "The real running cost",
+      "href": "courses/a5-the-real-running-cost.html",
+      "concepts": [
+        {
+          "label": "Three-year cost",
+          "href": "courses/a5-the-real-running-cost.html"
+        },
+        {
+          "label": "Power draw",
+          "href": "courses/a5-the-real-running-cost.html"
+        },
+        {
+          "label": "Your hours",
+          "href": "courses/a5-the-real-running-cost.html"
+        },
+        {
+          "label": "When renting wins",
+          "href": "courses/a5-the-real-running-cost.html"
+        }
+      ]
+    },
+    {
+      "label": "The handover runbook",
+      "href": "courses/a6-the-handover-runbook.html",
+      "concepts": [
+        {
+          "label": "Bus factor of one",
+          "href": "courses/a6-the-handover-runbook.html"
+        },
+        {
+          "label": "The runbook",
+          "href": "courses/a6-the-handover-runbook.html"
+        },
+        {
+          "label": "Recovery keys",
+          "href": "courses/a6-the-handover-runbook.html"
+        },
+        {
+          "label": "Yearly drill",
+          "href": "courses/a6-the-handover-runbook.html"
+        }
+      ]
+    },
+    {
+      "label": "First login, locked",
+      "href": "courses/b1-first-login-locked-down.html",
+      "concepts": [
+        {
+          "label": "Headless install",
+          "href": "courses/b1-first-login-locked-down.html"
+        },
+        {
+          "label": "SSH keys only",
+          "href": "courses/b1-first-login-locked-down.html"
+        },
+        {
+          "label": "Unattended upgrades",
+          "href": "courses/b1-first-login-locked-down.html"
+        },
+        {
+          "label": "Default-deny firewall",
+          "href": "courses/b1-first-login-locked-down.html"
+        }
+      ]
+    },
+    {
+      "label": "Services that stay up",
+      "href": "courses/b2-services-that-stay-up.html",
+      "concepts": [
+        {
+          "label": "Unit files",
+          "href": "courses/b2-services-that-stay-up.html"
+        },
+        {
+          "label": "Restart on failure",
+          "href": "courses/b2-services-that-stay-up.html"
+        },
+        {
+          "label": "journalctl",
+          "href": "courses/b2-services-that-stay-up.html"
+        },
+        {
+          "label": "Timers",
+          "href": "courses/b2-services-that-stay-up.html"
+        }
+      ]
+    },
+    {
+      "label": "Containers on one box",
+      "href": "courses/b3-containers-on-one-box.html",
+      "concepts": [
+        {
+          "label": "Compose file",
+          "href": "courses/b3-containers-on-one-box.html"
+        },
+        {
+          "label": "Volumes you can find",
+          "href": "courses/b3-containers-on-one-box.html"
+        },
+        {
+          "label": "Restart policy",
+          "href": "courses/b3-containers-on-one-box.html"
+        },
+        {
+          "label": "Pinned versions",
+          "href": "courses/b3-containers-on-one-box.html"
+        }
+      ]
+    },
+    {
+      "label": "Private access",
+      "href": "courses/b4-private-access.html",
+      "concepts": [
+        {
+          "label": "Mesh VPN",
+          "href": "courses/b4-private-access.html"
+        },
+        {
+          "label": "Private names",
+          "href": "courses/b4-private-access.html"
+        },
+        {
+          "label": "HTTPS inside",
+          "href": "courses/b4-private-access.html"
+        },
+        {
+          "label": "Zero open ports",
+          "href": "courses/b4-private-access.html"
+        }
+      ]
+    },
+    {
+      "label": "Backups that run",
+      "href": "courses/b5-backups-that-run-themselves.html",
+      "concepts": [
+        {
+          "label": "Encrypted repo",
+          "href": "courses/b5-backups-that-run-themselves.html"
+        },
+        {
+          "label": "Two targets",
+          "href": "courses/b5-backups-that-run-themselves.html"
+        },
+        {
+          "label": "Keep rules and prune",
+          "href": "courses/b5-backups-that-run-themselves.html"
+        },
+        {
+          "label": "Integrity check",
+          "href": "courses/b5-backups-that-run-themselves.html"
+        }
+      ]
+    },
+    {
+      "label": "The restore drill",
+      "href": "courses/b6-the-restore-drill.html",
+      "concepts": [
+        {
+          "label": "One file",
+          "href": "courses/b6-the-restore-drill.html"
+        },
+        {
+          "label": "One service",
+          "href": "courses/b6-the-restore-drill.html"
+        },
+        {
+          "label": "Whole box",
+          "href": "courses/b6-the-restore-drill.html"
+        },
+        {
+          "label": "Write the times down",
+          "href": "courses/b6-the-restore-drill.html"
+        }
+      ]
+    },
+    {
+      "label": "The restore-odds bench",
+      "href": "courses/b7-the-restore-odds-bench.html",
+      "concepts": [
+        {
+          "label": "Survival odds",
+          "href": "courses/b7-the-restore-odds-bench.html"
+        },
+        {
+          "label": "Event table",
+          "href": "courses/b7-the-restore-odds-bench.html"
+        },
+        {
+          "label": "Silent failure",
+          "href": "courses/b7-the-restore-odds-bench.html"
+        },
+        {
+          "label": "Your own copies",
+          "href": "courses/b7-the-restore-odds-bench.html"
+        }
+      ]
+    },
+    {
+      "label": "Quiet operations",
+      "href": "courses/b8-quiet-operations.html",
+      "concepts": [
+        {
+          "label": "Health checks",
+          "href": "courses/b8-quiet-operations.html"
+        },
+        {
+          "label": "Alerts that matter",
+          "href": "courses/b8-quiet-operations.html"
+        },
+        {
+          "label": "Update windows",
+          "href": "courses/b8-quiet-operations.html"
+        },
+        {
+          "label": "Yearly rebuild",
+          "href": "courses/b8-quiet-operations.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/app.js?v=1"></script>
+<script src="assets/mindmap.js?v=1"></script>
+</body>
+</html>
