@@ -1,6 +1,6 @@
 # Source map - learn-self-hosting-with-phoebe
 
-Self-Hosting: Own Your Box, by Phoebe Fu. Leader 6 + Builder 8, 45 minutes each. Hub bucket: Systems.
+Self-Hosting: Own Your Box, by Phoebe Fu. Leader 6 + Builder 8, 45 minutes each. Hub bucket: prog (Programming & Dev Tools).
 Facts read 2026-12-14 unless stated. Tiers: **V** verified at the primary source · **R** reported (secondary or
 summary) · **C** constructed for teaching (the case, assumptions, example outputs). Re-verify tool docs and drive
 statistics before each delivery: flags and quarterly numbers change.
