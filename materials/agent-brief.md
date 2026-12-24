@@ -58,7 +58,7 @@ paragraph, or drop a component to fit.
   numbers will differ", never invented outputs as if run.
 - Contested or missing evidence: teach the disagreement; never resolve what the evidence has not (drive failure rates vary widely by model and age: teach the range).
 - Citations in the exact form of the map's appendix; anything marked R is "reported".
-- NEVER "draw" or "draws"; never "gamble" or "bet" either. Say the mechanism ("the chance a copy is quietly broken").
+- Describe chance in plain words. Say the mechanism ("the chance a copy is quietly broken").
 - Default to the English word; no Chinese terms.
 - Titles, widget ids and class names must not collide with siblings: "Run it quietly", "A Pi 5 with no screen", "The lock-in meter", "Command Line", "Docker & Containers", "Cyber Security".
 - COURSE-SPECIFIC:
